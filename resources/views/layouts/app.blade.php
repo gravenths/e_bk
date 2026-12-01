@@ -79,13 +79,9 @@
                        href="{{ route('pelanggaran.riwayat') }}">Riwayat Pelanggaran</a>
                 </li>
 
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle {{ request()->routeIs('surat-peringatan.*') ? 'active' : '' }}"
-                       href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Surat Peringatan</a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="{{ route('surat-peringatan.index') }}">Siswa Memenuhi Syarat SP</a></li>
-                        <li><a class="dropdown-item" href="{{ route('surat-peringatan.riwayat') }}">Riwayat Surat Peringatan</a></li>
-                    </ul>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('surat-peringatan.*') ? 'active' : '' }}"
+                       href="{{ route('surat-peringatan.index') }}">Surat Peringatan</a>
                 </li>
 
                 <li class="nav-item">

@@ -59,7 +59,10 @@ Route::middleware('auth')->group(function () {
     Route::prefix('surat-peringatan')->name('surat-peringatan.')->group(function () {
         Route::get('/', [SuratPeringatanController::class, 'index'])->name('index');
         Route::post('/', [SuratPeringatanController::class, 'store'])->name('store');
-        Route::get('/riwayat', [SuratPeringatanController::class, 'riwayat'])->name('riwayat');
+        Route::get('/riwayat', function (Request $request) {
+            return redirect()->route('surat-peringatan.index', $request->query());
+        })->name('riwayat');
+        Route::get('/siswa/{siswaId}/cetak', [SuratPeringatanController::class, 'cetakKandidat'])->name('cetak-kandidat');
         Route::get('/{id}/cetak', [SuratPeringatanController::class, 'cetak'])->name('cetak');
     });
 

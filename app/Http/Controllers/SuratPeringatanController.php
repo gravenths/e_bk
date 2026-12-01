@@ -10,12 +10,12 @@ use App\Models\SpSetting;
 class SuratPeringatanController extends Controller
 {
     // Siswa Memenuhi Batas SP
-    public function index()
+    public function index(Request $request)
     {
         $spLimits = SpSetting::first() ?? (object)['sp1' => 20, 'sp2' => 40, 'sp3' => 60];
 
         $siswaAktif = Siswa::where('status', 'Aktif')
-            ->with(['riwayatPelanggaran.jenisPelanggaran', 'suratPeringatan'])
+            ->with('riwayatPelanggaran.jenisPelanggaran')
             ->get();
 
         $daftarKandidat = [];
@@ -31,18 +31,26 @@ class SuratPeringatanController extends Controller
                     $statusSP = 'SP 2';
                 }
 
-                // Check if already issued
-                $sudahDiterbitkan = $s->suratPeringatan->contains('jenis_sp', $statusSP);
-                $suratTerakhir = $s->suratPeringatan->sortByDesc('tanggal')->first();
-
                 $daftarKandidat[] = (object) [
                     'siswa' => $s,
                     'total_poin' => $poin,
                     'jenis_sp' => $statusSP,
-                    'sudah_diterbitkan' => $sudahDiterbitkan,
-                    'surat_terakhir' => $suratTerakhir,
                 ];
             }
+        }
+
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+            $daftarKandidat = array_filter($daftarKandidat, function ($k) use ($search) {
+                return stripos($k->siswa->nama, $search) !== false
+                    || stripos($k->siswa->nis, $search) !== false;
+            });
+        }
+
+        if ($request->filled('jenis_sp')) {
+            $daftarKandidat = array_filter($daftarKandidat, function ($k) use ($request) {
+                return $k->jenis_sp === $request->input('jenis_sp');
+            });
         }
 
         return view('surat-peringatan.index', compact('daftarKandidat', 'spLimits'));
@@ -95,7 +103,37 @@ class SuratPeringatanController extends Controller
         return view('surat-peringatan.riwayat', compact('suratList'));
     }
 
-    // Cetak Surat SP
+    // Cetak surat langsung dari kelayakan poin tanpa menyimpan penerbitan baru
+    public function cetakKandidat(Request $request, $siswaId)
+    {
+        $siswa = Siswa::with('riwayatPelanggaran.jenisPelanggaran')->findOrFail($siswaId);
+        $spLimits = SpSetting::first() ?? (object)['sp1' => 20, 'sp2' => 40, 'sp3' => 60];
+        $poin = $siswa->total_poin;
+
+        if ($poin >= $spLimits->sp3) {
+            $jenisSp = 'SP 3';
+        } elseif ($poin >= $spLimits->sp2) {
+            $jenisSp = 'SP 2';
+        } elseif ($poin >= $spLimits->sp1) {
+            $jenisSp = 'SP 1';
+        } else {
+            abort(404);
+        }
+
+        abort_unless($request->query('jenis_sp') === $jenisSp, 404);
+
+        $surat = new SuratPeringatan([
+            'tanggal' => now()->toDateString(),
+            'siswa_id' => $siswa->id,
+            'jenis_sp' => $jenisSp,
+            'nomor_surat' => '-',
+        ]);
+        $surat->setRelation('siswa', $siswa);
+
+        return view('surat-peringatan.cetak', compact('surat', 'spLimits'));
+    }
+
+    // Cetak Surat SP yang sudah diterbitkan
     public function cetak($id)
     {
         $surat = SuratPeringatan::with(['siswa.riwayatPelanggaran.jenisPelanggaran'])->findOrFail($id);
