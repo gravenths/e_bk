@@ -29,11 +29,15 @@ class SiswaController extends Controller
             $query->where('status', $request->status);
         }
 
-        $siswa = $query->with('riwayatPelanggaran.jenisPelanggaran')->orderBy('nama')->paginate(10);
+        $showAll = $request->input('per_page') === 'all';
+        $query->with('riwayatPelanggaran.jenisPelanggaran')->orderBy('nama');
+        $siswa = $showAll
+            ? $query->get()
+            : $query->paginate(40)->withQueryString();
         $kelases = Kelas::where('status', 'Aktif')->orderBy('nama')->get();
         $spLimits = SpSetting::first() ?? (object)['sp1' => 20, 'sp2' => 40, 'sp3' => 60];
 
-        return view('siswa.index', compact('siswa', 'kelases', 'spLimits'));
+        return view('siswa.index', compact('siswa', 'kelases', 'spLimits', 'showAll'));
     }
 
     public function create()

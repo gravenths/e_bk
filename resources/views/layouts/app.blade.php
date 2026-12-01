@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>E-BK</title>
-    <link rel="icon" type="image/png" href="{{ asset('img/logo-sman8.png') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('img/ebk.ico') }}">
 
     {{-- Bootstrap 5 + Bootstrap Icons (CDN). Untuk produksi/offline, unduh dan simpan di public/vendor --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -20,7 +20,6 @@
     <div class="container-fluid px-4">
         <div class="row align-items-center g-3">
             <div class="col-lg-8 d-flex align-items-center gap-3">
-                <img src="{{ asset('img/logo-sman8.png') }}" alt="Logo SMA Negeri 8 Kota Banjarmasin" class="ebk-logo">
                 <div>
                     <h1 class="ebk-title">E-BK<br>Sistem Pengelolaan Poin Siswa</h1>
                     <p class="ebk-school">SMA Negeri 8 Kota Banjarmasin</p>
@@ -94,9 +93,14 @@
                        href="{{ route('laporan.pelanggaran') }}">Laporan</a>
                 </li>
 
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('kenaikan-kelas.*') ? 'active' : '' }}"
+                       href="{{ route('kenaikan-kelas.index') }}">Kenaikan Kelas</a>
+                </li>
+
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle {{ request()->routeIs('pengaturan.*') ? 'active' : '' }}"
-                       href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Pengaturan</a>
+                       href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-gear-fill me-1"></i>Pengaturan</a>
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="{{ route('pengaturan.tahun-ajaran') }}">Tahun Ajaran</a></li>
 
@@ -104,14 +108,9 @@
                     </ul>
                 </li>
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('kenaikan-kelas.*') ? 'active' : '' }}"
-                       href="{{ route('kenaikan-kelas.index') }}">Kenaikan Kelas</a>
-                </li>
-
                 @auth
                 <li class="nav-item">
-                    <a class="nav-link" href="#"
+                    <a class="nav-link nav-link-logout" href="#"
                        onclick="event.preventDefault(); if(confirm('Apakah Anda yakin ingin logout?')) document.getElementById('form-logout').submit();">Logout</a>
                 </li>
                 @endauth

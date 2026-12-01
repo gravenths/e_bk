@@ -176,8 +176,20 @@
     @endforelse
 </div>
 
-@if($siswa->hasPages())
-    <div class="mt-2">{{ $siswa->links() }}</div>
-@endif
+<div class="pagination-controls d-flex flex-wrap align-items-center gap-2 mt-2">
+    @if(!$showAll && $siswa->hasPages())
+        {{ $siswa->links() }}
+    @endif
+
+    @if($showAll)
+        <a href="{{ route('siswa.index', request()->except(['page', 'per_page'])) }}" class="btn btn-outline-primary btn-sm">
+            Tampilkan 40 data per halaman
+        </a>
+    @else
+        <a href="{{ route('siswa.index', array_merge(request()->except(['page', 'per_page']), ['per_page' => 'all'])) }}" class="btn btn-outline-primary btn-sm">
+            Perlihatkan semua data
+        </a>
+    @endif
+</div>
 
 @endsection

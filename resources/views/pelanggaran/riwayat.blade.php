@@ -188,9 +188,21 @@
 </table>
 </div>
 
-@if($riwayat->hasPages())
-    {{ $riwayat->links('pagination::bootstrap-5') }}
-@endif
+<div class="pagination-controls d-flex flex-wrap align-items-center gap-2 mt-2">
+    @if(!$showAll && $riwayat->hasPages())
+        {{ $riwayat->links('pagination::bootstrap-5') }}
+    @endif
+
+    @if($showAll)
+        <a href="{{ route('pelanggaran.riwayat', request()->except(['page', 'per_page'])) }}" class="btn btn-outline-primary btn-sm">
+            Tampilkan 15 data per halaman
+        </a>
+    @else
+        <a href="{{ route('pelanggaran.riwayat', array_merge(request()->except(['page', 'per_page']), ['per_page' => 'all'])) }}" class="btn btn-outline-primary btn-sm">
+            Perlihatkan semua data
+        </a>
+    @endif
+</div>
 
 <script>
 const siswaByKelasUrlInline = "{{ route('pelanggaran.siswa-by-kelas') }}";

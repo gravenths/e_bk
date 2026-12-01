@@ -129,6 +129,17 @@ body {
     border-bottom-color: #fff;
 }
 
+.ebk-nav .nav-link-logout {
+    background: #dc2626;
+    color: #fff;
+}
+
+.ebk-nav .nav-link-logout:hover,
+.ebk-nav .nav-link-logout:focus {
+    background: #b91c1c;
+    color: #fff;
+}
+
 .ebk-nav .dropdown-toggle::after {
     border-width: .3em .3em 0;
     vertical-align: .15em;
@@ -688,6 +699,21 @@ a.stat-card-link:hover .ebk-panel {
     .ebk-table td.col-hide-sm {
         display: none;
     }
+}
+
+/* Posisikan tombol paginasi dan aksi sejajar secara vertikal. */
+.pagination-controls > div {
+    margin-top: 0 !important;
+}
+
+.pagination-controls > nav,
+.pagination-controls .pagination {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+.pagination-controls {
+    align-items: center;
 }
 
 /* ---------- Kartu siswa mobile (Data Siswa) ---------- */
