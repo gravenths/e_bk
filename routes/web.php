@@ -91,5 +91,9 @@ Route::middleware('auth')->group(function () {
 
     // Kenaikan Kelas
     Route::get('/kenaikan-kelas', [KenaikanKelasController::class, 'index'])->name('kenaikan-kelas.index');
-    Route::post('/kenaikan-kelas/proses', [KenaikanKelasController::class, 'proses'])->name('kenaikan-kelas.proses');
+    Route::get('/kenaikan-kelas/unduh-template', [KenaikanKelasController::class, 'unduhTemplate'])->name('kenaikan-kelas.unduh-template');
+    Route::post('/kenaikan-kelas/unggah', [KenaikanKelasController::class, 'unggah'])->name('kenaikan-kelas.unggah');
+    Route::post('/kenaikan-kelas/terapkan', [KenaikanKelasController::class, 'terapkan'])->name('kenaikan-kelas.terapkan');
+    Route::get('/kenaikan-kelas/konfirmasi-11', [KenaikanKelasController::class, 'konfirmasiKelas11'])->name('kenaikan-kelas.konfirmasi-11');
+    Route::post('/kenaikan-kelas/proses-11', [KenaikanKelasController::class, 'prosesKelas11'])->name('kenaikan-kelas.proses-11');
 });
