@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Pratinjau Kenaikan 10 ke 11 - E-BK')
+@section('title', 'Pratinjau Kenaikan Kelas - E-BK')
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0"><i class="bi bi-eye-fill text-primary me-2"></i>Pratinjau Kenaikan 10 ke 11</h2>
+    <h2 class="mb-0"><i class="bi bi-eye-fill text-primary me-2"></i>Pratinjau Kenaikan Kelas</h2>
     <a href="{{ route('kenaikan-kelas.index') }}" class="btn btn-outline-secondary btn-sm">
         <i class="bi bi-arrow-left me-1"></i>Kembali
     </a>
@@ -14,55 +14,107 @@
     $totalError   = 0;
     $totalValid   = 0;
     $totalWarning = 0;
+    $perKelasTujuan = [];
+
     foreach ($result['blok'] as $blok) {
+        $validDiBlok = 0;
         foreach ($blok['baris'] as $baris) {
-            if ($baris['valid']) $totalValid++;
-            else $totalError++;
-            if (!empty($baris['warnings'])) $totalWarning++;
+            if ($baris['valid']) {
+                $totalValid++;
+                $validDiBlok++;
+            } else {
+                $totalError++;
+            }
+            if (!empty($baris['warnings'])) {
+                $totalWarning++;
+            }
+        }
+        if ($blok['valid_header']) {
+            $perKelasTujuan[$blok['kelas_tujuan']] = ($perKelasTujuan[$blok['kelas_tujuan']] ?? 0) + $validDiBlok;
         }
     }
-    $adaBlokHeaderTidakValid = collect($result['blok'])->contains('valid_header', false);
+
+    $jumlahKelas10Tetap = count($result['siswa_belum_masuk']);
 @endphp
 
-{{-- Ringkasan global --}}
-<div class="row g-3 mb-4">
-    <div class="col-sm-4">
-        <div class="card text-center border-success">
-            <div class="card-body py-2">
-                <div class="fs-3 fw-bold text-success">{{ $totalValid }}</div>
-                <div class="text-muted small">Baris Valid</div>
-            </div>
-        </div>
+{{-- Peringatan jika kelas 12 pasangan belum lengkap --}}
+@if(!empty($kelas12BelumAda))
+    <div class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-octagon-fill me-1"></i>
+        <strong>Perhatian:</strong> Kelas tingkat 12 berikut belum terdaftar di Data Kelas:
+        <strong>{{ implode(', ', $kelas12BelumAda) }}</strong>.
+        Proses kenaikan kelas akan dibatalkan jika kelas 12 pasangan tersebut belum ditambahkan di menu
+        <em>Pengaturan &gt; Data Kelas</em>.
     </div>
-    <div class="col-sm-4">
-        <div class="card text-center border-danger">
-            <div class="card-body py-2">
-                <div class="fs-3 fw-bold text-danger">{{ $totalError }}</div>
-                <div class="text-muted small">Baris Error (dilewati)</div>
-            </div>
-        </div>
+@endif
+
+{{-- Ringkasan dampak yang akan terjadi --}}
+<div class="card mb-4 border-primary shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h6 class="mb-0"><i class="bi bi-list-check me-1"></i>Ringkasan Kenaikan Kelas yang Akan Dijalankan</h6>
     </div>
-    <div class="col-sm-4">
-        <div class="card text-center border-warning">
-            <div class="card-body py-2">
-                <div class="fs-3 fw-bold text-warning">{{ $totalWarning }}</div>
-                <div class="text-muted small">Peringatan Nama</div>
+    <div class="card-body">
+        <div class="row g-3 mb-3">
+            <div class="col-md-3 col-sm-6">
+                <div class="border rounded p-2 text-center bg-light">
+                    <div class="fs-4 fw-bold text-secondary">{{ $jumlahKelas12AkanLulus }}</div>
+                    <div class="small text-muted">Siswa kelas 12 akan dinonaktifkan (Lulus)</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="border rounded p-2 text-center bg-light">
+                    <div class="fs-4 fw-bold text-success">{{ $jumlahKelas11AkanNaik }}</div>
+                    <div class="small text-muted">Siswa kelas 11 akan naik ke kelas 12</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="border rounded p-2 text-center bg-light">
+                    <div class="fs-4 fw-bold text-primary">{{ $totalValid }}</div>
+                    <div class="small text-muted">Siswa kelas 10 akan pindah ke kelas 11</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="border rounded p-2 text-center bg-light">
+                    <div class="fs-4 fw-bold text-dark">{{ $jumlahKelas10Tetap }}</div>
+                    <div class="small text-muted">Siswa kelas 10 tidak berubah (belum masuk Excel)</div>
+                </div>
             </div>
         </div>
+
+        @if(!empty($perKelasTujuan))
+            <div class="small">
+                <strong>Rincian kelas tujuan (10 → 11):</strong>
+                @foreach($perKelasTujuan as $klsTujuan => $jml)
+                    <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle me-1">
+                        {{ $klsTujuan }}: {{ $jml }} siswa
+                    </span>
+                @endforeach
+            </div>
+        @endif
+
+        @if($totalError > 0 || $totalWarning > 0)
+            <div class="mt-2 small">
+                @if($totalError > 0)
+                    <span class="badge bg-danger me-1">{{ $totalError }} baris error (akan dilewati)</span>
+                @endif
+                @if($totalWarning > 0)
+                    <span class="badge bg-warning text-dark">{{ $totalWarning }} peringatan nama</span>
+                @endif
+            </div>
+        @endif
     </div>
 </div>
 
-{{-- Tombol Terapkan & Batal --}}
+{{-- Tombol Aksi Atas --}}
 <div class="card mb-4 border-primary">
     <div class="card-body d-flex flex-wrap gap-2 align-items-center">
-        <form action="{{ route('kenaikan-kelas.terapkan') }}" method="POST"
-              onsubmit="return konfirmasiTerapkan({{ $totalError }}, {{ $totalValid }})">
-            @csrf
-            <input type="hidden" name="token" value="{{ $token }}">
-            <button type="submit" class="btn btn-primary" {{ $totalValid === 0 ? 'disabled' : '' }}>
-                <i class="bi bi-check2-all me-1"></i>Terapkan {{ $totalValid }} Baris Valid
-            </button>
-        </form>
+        <button type="button"
+                class="btn btn-success btn-kenaikan-kelas"
+                data-bs-toggle="modal"
+                data-bs-target="#modalKonfirmasiKenaikan"
+                {{ $totalValid === 0 ? 'disabled' : '' }}>
+            <i class="bi bi-check2-all me-1"></i>Kenaikan Kelas
+        </button>
 
         <a href="{{ route('kenaikan-kelas.index') }}" class="btn btn-outline-secondary">
             <i class="bi bi-x-circle me-1"></i>Batal
@@ -73,7 +125,7 @@
         </a>
 
         @if($totalValid === 0)
-            <span class="text-danger small ms-2"><i class="bi bi-exclamation-triangle-fill me-1"></i>Tidak ada baris valid — tombol Terapkan dinonaktifkan.</span>
+            <span class="text-danger small ms-2"><i class="bi bi-exclamation-triangle-fill me-1"></i>Tidak ada baris valid kelas 10 — tombol Kenaikan Kelas dinonaktifkan.</span>
         @endif
     </div>
 </div>
@@ -94,7 +146,7 @@
                 @endif
             </span>
             <span>
-                <span class="badge bg-success">{{ $validBlok }} valid</span>
+                <span class="badge bg-success">{{ $validBlok }} siswa valid</span>
                 @if($errorBlok > 0)
                     <span class="badge bg-danger ms-1">{{ $errorBlok }} error</span>
                 @endif
@@ -163,7 +215,7 @@
     <div class="card mb-4 border-secondary">
         <div class="card-header bg-secondary text-white">
             <i class="bi bi-person-dash me-1"></i>
-            <strong>INFO:</strong> {{ count($result['siswa_belum_masuk']) }} Siswa Kelas 10 Belum Masuk Excel
+            <strong>INFO:</strong> {{ $jumlahKelas10Tetap }} Siswa Kelas 10 Belum Masuk Excel
             <small class="ms-2 opacity-75">(kelasnya tidak diubah — bisa diedit manual oleh Guru BK)</small>
         </div>
         <div class="card-body p-0">
@@ -187,16 +239,15 @@
     </div>
 @endif
 
-{{-- Tombol bawah --}}
+{{-- Tombol Aksi Bawah --}}
 <div class="d-flex flex-wrap gap-2 mb-4">
-    <form action="{{ route('kenaikan-kelas.terapkan') }}" method="POST"
-          onsubmit="return konfirmasiTerapkan({{ $totalError }}, {{ $totalValid }})">
-        @csrf
-        <input type="hidden" name="token" value="{{ $token }}">
-        <button type="submit" class="btn btn-primary" {{ $totalValid === 0 ? 'disabled' : '' }}>
-            <i class="bi bi-check2-all me-1"></i>Terapkan {{ $totalValid }} Baris Valid
-        </button>
-    </form>
+    <button type="button"
+            class="btn btn-success btn-kenaikan-kelas"
+            data-bs-toggle="modal"
+            data-bs-target="#modalKonfirmasiKenaikan"
+            {{ $totalValid === 0 ? 'disabled' : '' }}>
+        <i class="bi bi-check2-all me-1"></i>Kenaikan Kelas
+    </button>
     <a href="{{ route('kenaikan-kelas.index') }}" class="btn btn-outline-secondary">
         <i class="bi bi-x-circle me-1"></i>Batal
     </a>
@@ -205,21 +256,63 @@
     </a>
 </div>
 
+{{-- Modal Konfirmasi Bootstrap --}}
+<div class="modal fade" id="modalKonfirmasiKenaikan" tabindex="-1" aria-labelledby="modalKonfirmasiKenaikanLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="modalKonfirmasiKenaikanLabel">
+                    <i class="bi bi-shield-check me-1"></i>Konfirmasi Kenaikan Kelas
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <form id="form-kenaikan-kelas" action="{{ route('kenaikan-kelas.terapkan') }}" method="POST">
+                @csrf
+                <input type="hidden" name="token" value="{{ $token }}">
+                <div class="modal-body">
+                    <p class="mb-2">Proses kenaikan kelas akan dijalankan secara berurutan dengan rincian berikut:</p>
+                    <ul class="mb-3">
+                        <li><strong>{{ $jumlahKelas12AkanLulus }}</strong> siswa kelas 12 akan dinonaktifkan (Lulus).</li>
+                        <li><strong>{{ $jumlahKelas11AkanNaik }}</strong> siswa kelas 11 akan naik ke kelas 12.</li>
+                        <li><strong>{{ $totalValid }}</strong> siswa kelas 10 akan pindah ke kelas 11.</li>
+                        <li><strong>{{ $jumlahKelas10Tetap }}</strong> siswa kelas 10 tidak berubah (belum masuk Excel).</li>
+                    </ul>
+                    @if($totalError > 0)
+                        <div class="alert alert-warning py-2 small mb-2">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            Terdapat <strong>{{ $totalError }} baris error</strong> pada file Excel yang akan dilewati.
+                        </div>
+                    @endif
+                    <p class="mb-0 text-muted small">
+                        Seluruh proses berjalan dalam satu transaksi database. Lanjutkan?
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" id="btn-submit-kenaikan" class="btn btn-success">
+                        <i class="bi bi-check2-all me-1"></i>Ya, Jalankan Kenaikan Kelas
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
 <script>
-function konfirmasiTerapkan(jumlahError, jumlahValid) {
-    if (jumlahValid === 0) {
-        alert('Tidak ada baris valid untuk diterapkan.');
-        return false;
+document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('form-kenaikan-kelas');
+    var submitBtn = document.getElementById('btn-submit-kenaikan');
+    if (form && submitBtn) {
+        form.addEventListener('submit', function () {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Memproses...';
+            document.querySelectorAll('.btn-kenaikan-kelas').forEach(function (btn) {
+                btn.disabled = true;
+            });
+        });
     }
-    var pesan = jumlahValid + ' siswa akan dipindahkan ke kelas baru.';
-    if (jumlahError > 0) {
-        pesan += '\n\n⚠️ Terdapat ' + jumlahError + ' baris dengan error — baris ini akan DILEWATI dan tidak diubah.';
-    }
-    pesan += '\n\nLanjutkan?';
-    return confirm(pesan);
-}
+});
 </script>
 @endpush

@@ -203,45 +203,103 @@ class KenaikanKelasTest extends TestCase
     }
 
     // ================================================================
-    // 9. Proses kenaikan 11→12: siswa kelas 11 pindah ke 12
+    // 9. Alur gabungan berurutan: 12->Nonaktif, 11->12, 10->11 (siswa baru 11 TIDAK ikut naik ke 12)
     // ================================================================
-    public function test_proses_kelas11_memindahkan_siswa_ke_kelas_12()
+    public function test_kenaikan_kelas_berurutan_siswa_baru_11_tidak_ikut_naik_ke_12()
     {
-        $this->buatSiswa('s5', '50001', 'Eko', '11-1');
-        $this->buatSiswa('s6', '50002', 'Fani', '11-2');
+        Kelas::create(['id' => 'k8', 'nama' => '12-2', 'tingkat' => '12', 'status' => 'Aktif']);
 
-        $this->actingAs($this->user)
-            ->post(route('kenaikan-kelas.proses-11'))
-            ->assertRedirect(route('kenaikan-kelas.index'));
+        $this->buatSiswa('s_12', '12001', 'Zaki', '12-1', 'Aktif');
+        $this->buatSiswa('s_11a', '11001', 'Eko', '11-1', 'Aktif');
+        $this->buatSiswa('s_11b', '11002', 'Fani', '11-2', 'Aktif');
+        $this->buatSiswa('s_10a', '10001', 'Ahmad', '10-1', 'Aktif');
+        $this->buatSiswa('s_10b', '10002', 'Bela', '10-2', 'Aktif'); // tidak masuk Excel
 
-        $this->assertDatabaseHas('siswa', ['nis' => '50001', 'kelas' => '12-1']);
-        $this->assertDatabaseHas('siswa', ['nis' => '50002', 'kelas' => '12-2']);
+        $token = 'token-berurutan';
+        session([
+            'kenaikan_preview_' . $token => [
+                'blok' => [
+                    [
+                        'kelas_tujuan' => '11-1',
+                        'valid_header' => true,
+                        'baris' => [
+                            ['row' => 3, 'nis' => '10001', 'nama_excel' => 'Ahmad', 'nama_db' => 'Ahmad', 'valid' => true, 'errors' => [], 'warnings' => []],
+                        ],
+                    ],
+                ],
+                'siswa_belum_masuk' => [
+                    ['nis' => '10002', 'nama' => 'Bela', 'kelas' => '10-2'],
+                ],
+            ],
+        ]);
+
+        $resp = $this->actingAs($this->user)
+            ->post(route('kenaikan-kelas.terapkan'), ['token' => $token]);
+
+        $resp->assertRedirect(route('kenaikan-kelas.index'));
+        $resp->assertSessionHas('success_ringkasan');
+
+        // 1. Kelas 12 dinonaktifkan
+        $this->assertDatabaseHas('siswa', ['nis' => '12001', 'kelas' => '12-1', 'status' => 'Nonaktif']);
+        // 2. Kelas 11 lama naik ke kelas 12
+        $this->assertDatabaseHas('siswa', ['nis' => '11001', 'kelas' => '12-1', 'status' => 'Aktif']);
+        $this->assertDatabaseHas('siswa', ['nis' => '11002', 'kelas' => '12-2', 'status' => 'Aktif']);
+        // 3. Siswa kelas 10 di Excel naik ke 11-1 dan TETAP di 11-1 (tidak ikut naik ke 12)
+        $this->assertDatabaseHas('siswa', ['nis' => '10001', 'kelas' => '11-1', 'status' => 'Aktif']);
+        // 4. Siswa kelas 10 tidak di Excel tetap di 10-2
+        $this->assertDatabaseHas('siswa', ['nis' => '10002', 'kelas' => '10-2', 'status' => 'Aktif']);
     }
 
     // ================================================================
-    // 10. Proses kenaikan 11→12: siswa kelas 10 dan 12 tidak tersentuh
+    // 10. Proses diblokir bila kelas 12 pasangan belum ada di Data Kelas
     // ================================================================
-    public function test_proses_kelas11_tidak_menyentuh_kelas_lain()
+    public function test_proses_diblokir_bila_kelas_12_pasangan_belum_ada()
     {
-        $this->buatSiswa('s7', '70001', 'Gita', '10-1');
-        $this->buatSiswa('s8', '70002', 'Hadi', '12-1');
-        $this->buatSiswa('s9', '70003', 'Irma', '11-1');
+        Kelas::create(['id' => 'k11_4', 'nama' => '11-4', 'tingkat' => '11', 'status' => 'Aktif']);
 
-        $this->actingAs($this->user)
-            ->post(route('kenaikan-kelas.proses-11'));
+        $this->buatSiswa('s_12', '12001', 'Zaki', '12-1', 'Aktif');
+        $this->buatSiswa('s_11_4', '11004', 'Dina', '11-4', 'Aktif'); // belum ada 12-4
+        $this->buatSiswa('s_10a', '10001', 'Ahmad', '10-1', 'Aktif');
 
-        // 10 dan 12 tidak berubah
-        $this->assertDatabaseHas('siswa', ['nis' => '70001', 'kelas' => '10-1']);
-        $this->assertDatabaseHas('siswa', ['nis' => '70002', 'kelas' => '12-1']);
-        // 11 berubah
-        $this->assertDatabaseHas('siswa', ['nis' => '70003', 'kelas' => '12-1']);
+        $token = 'token-blokir-12';
+        session([
+            'kenaikan_preview_' . $token => [
+                'blok' => [
+                    [
+                        'kelas_tujuan' => '11-1',
+                        'valid_header' => true,
+                        'baris' => [
+                            ['row' => 3, 'nis' => '10001', 'nama_excel' => 'Ahmad', 'nama_db' => 'Ahmad', 'valid' => true, 'errors' => [], 'warnings' => []],
+                        ],
+                    ],
+                ],
+                'siswa_belum_masuk' => [],
+            ],
+        ]);
+
+        $resp = $this->actingAs($this->user)
+            ->post(route('kenaikan-kelas.terapkan'), ['token' => $token]);
+
+        $resp->assertRedirect(route('kenaikan-kelas.index'));
+        $resp->assertSessionHas('error');
+        $this->assertStringContainsString('12-4', session('error'));
+
+        // Tidak ada satu pun data yang berubah
+        $this->assertDatabaseHas('siswa', ['nis' => '12001', 'kelas' => '12-1', 'status' => 'Aktif']);
+        $this->assertDatabaseHas('siswa', ['nis' => '11004', 'kelas' => '11-4', 'status' => 'Aktif']);
+        $this->assertDatabaseHas('siswa', ['nis' => '10001', 'kelas' => '10-1', 'status' => 'Aktif']);
     }
 
     // ================================================================
-    // 11. Unduh template: response adalah file xlsx
+    // 11. Unduh template memuat semua kelas 11 aktif & urut natural (termasuk 11-10)
     // ================================================================
-    public function test_unduh_template_mengembalikan_file_xlsx()
+    public function test_unduh_template_memuat_semua_kelas_11_aktif_termasuk_11_10()
     {
+        Kelas::create(['id' => 'k11_4', 'nama' => '11-4', 'tingkat' => '11', 'status' => 'Aktif']);
+        Kelas::create(['id' => 'k11_5', 'nama' => '11-5', 'tingkat' => '11', 'status' => 'Aktif']);
+        Kelas::create(['id' => 'k11_10', 'nama' => '11-10', 'tingkat' => '11', 'status' => 'Aktif']);
+        Kelas::create(['id' => 'k11_off', 'nama' => '11-99', 'tingkat' => '11', 'status' => 'Nonaktif']);
+
         $resp = $this->actingAs($this->user)
             ->get(route('kenaikan-kelas.unduh-template'));
 
@@ -250,6 +308,38 @@ class KenaikanKelasTest extends TestCase
             'spreadsheetml',
             $resp->headers->get('Content-Type')
         );
+
+        // Tangkap isi streamed download dan baca menggunakan PhpSpreadsheet
+        ob_start();
+        $resp->sendContent();
+        $binary = ob_get_clean();
+
+        $tmp = sys_get_temp_dir() . '/tpl_check_' . uniqid() . '.xlsx';
+        file_put_contents($tmp, $binary);
+
+        $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($tmp);
+        @unlink($tmp);
+
+        $sheet = $spreadsheet->getActiveSheet();
+        $highestColIdx = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($sheet->getHighestColumn());
+
+        $headers = [];
+        for ($col = 1; $col <= $highestColIdx; $col++) {
+            $colLtr = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($col);
+            $val = $sheet->getCell($colLtr . '1')->getValue();
+            if ($val) {
+                $headers[] = $val;
+            }
+        }
+
+        // Harus urut natural: 11-1, 11-2, 11-4, 11-5, 11-10 dan TIDAK memuat 11-99 (Nonaktif)
+        $this->assertSame([
+            'Kelas=11-1',
+            'Kelas=11-2',
+            'Kelas=11-4',
+            'Kelas=11-5',
+            'Kelas=11-10',
+        ], $headers);
     }
 
     // ================================================================

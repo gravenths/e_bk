@@ -66,16 +66,21 @@ class ExcelKenaikanParser
         }
 
         // ----------------------------------------------------------------
-        // 2. Ambil semua NIS kelas 11 yang valid dari database
+        // 2. Ambil semua kelas 11 aktif & siswa kelas 10 aktif dari database
         // ----------------------------------------------------------------
-        $kelasTujuanValid = Kelas::where('nama', 'like', '11-%')
+        $kelas11Aktif = Kelas::aktifTingkat(11);
+        $kelasTujuanValid = $kelas11Aktif
             ->pluck('nama')
-            ->flip() // key => true
+            ->mapWithKeys(fn ($nama) => [trim((string) $nama) => trim((string) $nama)])
             ->toArray();
+
+        $namaKelas10Aktif = Kelas::aktifTingkat(10)
+            ->pluck('nama')
+            ->all();
 
         // Map NIS => Siswa untuk siswa aktif kelas 10
         $siswaDibMap = Siswa::where('status', 'Aktif')
-            ->where('kelas', 'like', '10-%')
+            ->whereIn('kelas', $namaKelas10Aktif)
             ->get()
             ->keyBy('nis');
 
