@@ -17,6 +17,8 @@
         .btn { width: 100%; padding: 8px; background: #0066cc; color: #fff; border: none; cursor: pointer; font-weight: bold; font-family: 'Open Sans', sans-serif; font-size: 14px; }
         .alert { padding: 8px; background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; font-size: 13px; margin-bottom: 12px; }
         .links { margin-top: 15px; font-size: 13px; text-align: center; }
+        .password-toggle { display:flex; align-items:center; gap:7px; margin:0 0 12px; font-size:13px; cursor:pointer; }
+        .password-toggle input { width:auto; margin:0; }
     </style>
 </head>
 <body>
@@ -48,14 +50,19 @@
             </div>
 
             <div class="form-group">
-                <label>Password</label>
-                <input type="password" name="password" required>
+                <label>Password (minimal 6 karakter)</label>
+                <input type="password" name="password" required minlength="6">
             </div>
 
             <div class="form-group">
                 <label>Konfirmasi Password</label>
-                <input type="password" name="password_confirmation" required>
+                <input type="password" name="password_confirmation" required minlength="6">
             </div>
+
+            <label class="password-toggle">
+                <input type="checkbox" id="toggle-password">
+                Tampilkan password
+            </label>
 
             <button type="submit" class="btn">Daftar</button>
         </form>
@@ -64,5 +71,12 @@
             Sudah punya akun? <a href="{{ route('login') }}">Login di sini</a>
         </div>
     </div>
+    <script>
+        document.getElementById('toggle-password').addEventListener('change', function () {
+            const type = this.checked ? 'text' : 'password';
+            document.querySelectorAll('input[name="password"], input[name="password_confirmation"]')
+                .forEach(input => input.type = type);
+        });
+    </script>
 </body>
 </html>

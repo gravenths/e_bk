@@ -51,7 +51,7 @@ class SiswaController extends Controller
             'jk' => 'required|in:L,P',
             'status'     => 'required|in:Aktif,Nonaktif',
             'nama_wali'  => 'nullable|string|max:255',
-            'no_wa_wali' => 'nullable|regex:/^(\+?62|0)[0-9]{8,13}$/',
+            'no_wa_wali' => ['nullable', 'regex:/^(\+?62|0)[0-9]{8,13}$/'],
         ]);
 
         $id = 's' . (Siswa::count() + 1) . substr(time(), -3);
@@ -97,7 +97,7 @@ class SiswaController extends Controller
             'jk' => 'required|in:L,P',
             'status'     => 'required|in:Aktif,Nonaktif',
             'nama_wali'  => 'nullable|string|max:255',
-            'no_wa_wali' => 'nullable|regex:/^(\+?62|0)[0-9]{8,13}$/',
+            'no_wa_wali' => ['nullable', 'regex:/^(\+?62|0)[0-9]{8,13}$/'],
         ]);
 
         $siswa->update($request->only(['nis', 'nama', 'kelas', 'jk', 'status', 'nama_wali', 'no_wa_wali']));

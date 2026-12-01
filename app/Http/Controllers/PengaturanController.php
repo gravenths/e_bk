@@ -155,11 +155,14 @@ class PengaturanController extends Controller
 
     public function updatePengguna(Request $request, $id)
     {
+        abort_unless($request->user()?->role === 'Admin', 403);
+
         $u = User::findOrFail($id);
 
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $id,
+            'password' => 'nullable|string|min:6',
             'role' => 'required|in:Admin,Guru BK,Viewer',
             'status' => 'required|in:Aktif,Nonaktif',
         ]);

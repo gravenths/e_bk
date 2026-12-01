@@ -56,15 +56,8 @@
         </form>
 
         <div class="links">
-            <a href="{{ route('register') }}">Daftar Akun Baru</a> | 
+            <a href="{{ route('register') }}">Daftar Akun Baru</a> |
             <a href="{{ route('forgot-password') }}">Lupa Password?</a>
-        </div>
-
-        <div class="demo-info">
-            <strong>Akun Demo:</strong><br>
-            Admin: admin@sekolah.sch.id (pass: password)<br>
-            Guru BK: bk@sekolah.sch.id (pass: password)<br>
-            Viewer: viewer@sekolah.sch.id (pass: password)
         </div>
     </div>
 </body>

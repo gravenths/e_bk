@@ -12,7 +12,7 @@ class AuthController extends Controller
     public function showLogin()
     {
         if (Auth::check()) {
-            return redirect()->route('dashboard');
+            return redirect()->route('beranda');
         }
         return view('auth.login');
     }
@@ -59,7 +59,7 @@ class AuthController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('dashboard')->with('success', 'Pendaftaran akun berhasil!');
+        return redirect()->route('beranda')->with('success', 'Pendaftaran akun berhasil!');
     }
 
     public function showForgotPassword()

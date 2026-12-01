@@ -24,7 +24,8 @@
 
             <div class="form-group">
                 <label>Password</label>
-                <input type="password" name="password" required placeholder="••••••••">
+                <input type="password" name="password" required minlength="6" placeholder="Minimal 6 karakter">
+                <small style="font-size:12px; color:#666;">Password minimal 6 karakter.</small>
             </div>
 
             <div class="form-group">
@@ -58,6 +59,9 @@
                     <th>Email</th>
                     <th>Peran</th>
                     <th>Status</th>
+                    @if(Auth::user()->role === 'Admin')
+                        <th>Aksi</th>
+                    @endif
                 </tr>
             </thead>
             <tbody>
@@ -65,16 +69,75 @@
                 <tr>
                     <td><strong>{{ $u->name }}</strong></td>
                     <td>{{ $u->email }}</td>
-                    <td><span class="badge">{{ $u->role }}</span></td>
+                    <td><span class="badge bg-secondary">{{ $u->role ?: 'Belum diatur' }}</span></td>
                     <td>{{ $u->status }}</td>
+                    @if(Auth::user()->role === 'Admin')
+                    <td>
+                        <button type="button" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#editUser{{ $loop->index }}">
+                            <i class="bi bi-pencil"></i> Edit
+                        </button>
+                    </td>
+                    @endif
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="4" style="text-align:center;">Belum ada pengguna terdaftar.</td>
+                    <td colspan="{{ Auth::user()->role === 'Admin' ? 5 : 4 }}" style="text-align:center;">Belum ada pengguna terdaftar.</td>
                 </tr>
                 @endforelse
             </tbody>
         </table>
+
+        @if(Auth::user()->role === 'Admin')
+            @foreach($users as $index => $u)
+            <div class="modal fade" id="editUser{{ $index }}" tabindex="-1" aria-labelledby="editUserLabel{{ $index }}" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <form action="{{ route('pengaturan.pengguna.update', $u->id) }}" method="POST">
+                            @csrf
+                            @method('PUT')
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="editUserLabel{{ $index }}">Edit Pengguna</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="form-group">
+                                    <label>Nama Lengkap</label>
+                                    <input type="text" name="name" value="{{ $u->name }}" required maxlength="255">
+                                </div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" name="email" value="{{ $u->email }}" required maxlength="255">
+                                </div>
+                                <div class="form-group">
+                                    <label>Password Baru <small style="font-weight:normal; color:#666;">(kosongkan jika tidak diubah)</small></label>
+                                    <input type="password" name="password" minlength="6" placeholder="Minimal 6 karakter">
+                                </div>
+                                <div class="form-group">
+                                    <label>Peran (Role)</label>
+                                    <select name="role" required>
+                                        <option value="Guru BK" {{ $u->role === 'Guru BK' ? 'selected' : '' }}>Guru BK</option>
+                                        <option value="Admin" {{ $u->role === 'Admin' ? 'selected' : '' }}>Admin</option>
+                                        <option value="Viewer" {{ $u->role === 'Viewer' ? 'selected' : '' }}>Viewer (Hanya Lihat)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Status</label>
+                                    <select name="status" required>
+                                        <option value="Aktif" {{ $u->status === 'Aktif' ? 'selected' : '' }}>Aktif</option>
+                                        <option value="Nonaktif" {{ $u->status === 'Nonaktif' ? 'selected' : '' }}>Nonaktif</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        @endif
     </div>
 </div>
 @endsection
