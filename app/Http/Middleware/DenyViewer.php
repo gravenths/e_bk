@@ -19,7 +19,8 @@ class DenyViewer
             Auth::check() &&
             Auth::user()->role === 'Viewer' &&
             !in_array($request->method(), ['GET', 'HEAD']) &&
-            !$request->is('logout')
+            !$request->is('logout') &&
+            !$request->is('export/word')
         ) {
             return redirect()->back()
                 ->with('error', 'Akun Viewer hanya memiliki akses baca. Modifikasi data tidak diizinkan.');

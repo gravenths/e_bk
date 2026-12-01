@@ -160,6 +160,44 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+    window.exportAsWord = async function (elementId, filename) {
+        var content = document.getElementById(elementId);
+        if (!content) return;
+
+        var pageStyles = Array.from(document.querySelectorAll('style'))
+            .map(function (style) { return style.innerHTML; })
+            .join('\n');
+        var wordStyles = '@page{size:A4;margin:2cm;} body{font-family:Arial,sans-serif;color:#000;font-size:11pt;} h1,h2,h3,p{color:#000;} table{width:100%;border-collapse:collapse;margin:12px 0;} th,td{border:1px solid #777;padding:6px 8px;text-align:left;vertical-align:top;} th{background:#fff;font-weight:bold;}';
+        var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + wordStyles + pageStyles + '</style></head><body>' + content.innerHTML + '</body></html>';
+        var csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+
+        try {
+            var response = await fetch("{{ route('export.word') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                    'Accept': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                },
+                body: JSON.stringify({ html: html, filename: filename })
+            });
+
+            if (!response.ok) throw new Error('Ekspor Word gagal. Silakan coba lagi.');
+
+            var blob = await response.blob();
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement('a');
+            link.href = url;
+            link.download = filename.split('.').slice(0, -1).join('.') + '.docx';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        } catch (error) {
+            alert(error.message);
+        }
+    };
+
     // Jam berjalan di header (mengikuti jam perangkat pengguna)
     (function () {
         var el = document.getElementById('jam-live');

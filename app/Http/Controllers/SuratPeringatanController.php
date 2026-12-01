@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Siswa;
 use App\Models\SuratPeringatan;
 use App\Models\SpSetting;
+use App\Services\SuratPeringatanDocxExporter;
 
 class SuratPeringatanController extends Controller
 {
@@ -130,14 +131,28 @@ class SuratPeringatanController extends Controller
         ]);
         $surat->setRelation('siswa', $siswa);
 
+        if ($request->query('format') === 'docx') {
+            $exported = (new SuratPeringatanDocxExporter())->generate($surat);
+            return response()->download($exported['path'], $exported['filename'], [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            ])->deleteFileAfterSend(true);
+        }
+
         return view('surat-peringatan.cetak', compact('surat', 'spLimits'));
     }
 
     // Cetak Surat SP yang sudah diterbitkan
-    public function cetak($id)
+    public function cetak(Request $request, $id)
     {
         $surat = SuratPeringatan::with(['siswa.riwayatPelanggaran.jenisPelanggaran'])->findOrFail($id);
         $spLimits = SpSetting::first() ?? (object)['sp1' => 20, 'sp2' => 40, 'sp3' => 60];
+
+        if ($request->query('format') === 'docx') {
+            $exported = (new SuratPeringatanDocxExporter())->generate($surat);
+            return response()->download($exported['path'], $exported['filename'], [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            ])->deleteFileAfterSend(true);
+        }
 
         return view('surat-peringatan.cetak', compact('surat', 'spLimits'));
     }

@@ -7,10 +7,11 @@
     <h2>Export Data Siswa Kelas {{ $k->nama }}</h2>
     <div>
         <a href="{{ route('pengaturan.kelas') }}" class="btn" style="background:#666; color:#fff;">&larr; Kembali</a>
-        <button onclick="window.print()" class="btn btn-primary">Cetak / Print Laporan</button>
+        <button onclick="exportAsWord('word-export-content', 'Data-Siswa-Kelas-{{ str_replace(' ', '-', $k->nama) }}.docx')" class="btn btn-primary">Unduh Word</button>
     </div>
 </div>
 
+<div id="word-export-content">
 <h3 style="text-align:center; margin-top:20px;">DATA SISWA KELAS {{ strtoupper($k->nama) }}</h3>
 <p style="text-align:center; font-size:12px; color:#666;">Tanggal Cetak: {{ date('d F Y') }}</p>
 
@@ -56,6 +57,7 @@
         @endforelse
     </tbody>
 </table>
+</div>
 @push('styles')
 <style>
 @media print {

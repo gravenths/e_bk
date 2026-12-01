@@ -9,6 +9,7 @@ use App\Http\Controllers\SuratPeringatanController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\KenaikanKelasController;
+use App\Http\Controllers\WordExportController;
 
 // Auth Routes
 Route::middleware('guest')->group(function () {
@@ -26,6 +27,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 
 // Protected App Routes
 Route::middleware('auth')->group(function () {
+    Route::post('/export/word', [WordExportController::class, 'export'])->name('export.word');
     Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 
     // Data Siswa

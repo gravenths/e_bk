@@ -5,7 +5,7 @@
 @section('content')
 <div style="display:flex; justify-content:space-between; align-items:center;" class="no-print">
     <h2>Laporan Rekapitulasi Pelanggaran Siswa</h2>
-    <button onclick="window.print()" class="btn btn-primary">Cetak / Print Laporan</button>
+    <button onclick="exportAsWord('word-export-content', 'Laporan-Rekapitulasi-Pelanggaran.docx')" class="btn btn-primary">Unduh Word</button>
 </div>
 
 <!-- Filter Form -->
@@ -36,6 +36,7 @@
     </form>
 </div>
 
+<div id="word-export-content">
 <h3 style="text-align:center; margin-top:20px;">LAPORAN REKAPITULASI PELANGGARAN SISWA</h3>
 <p style="text-align:center; font-size:12px; color:#666;">Tanggal Cetak: {{ date('d F Y') }}</p>
 
@@ -70,6 +71,7 @@
         @endforelse
     </tbody>
 </table>
+</div>
 @push('styles')
 <style>
 @media print {
