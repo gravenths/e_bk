@@ -146,6 +146,19 @@
             </form>
         </div>
 
+        <hr>
+
+        {{-- Step 3: Masukkan Siswa-siswa Baru Kelas 10 --}}
+        <div class="mb-2">
+            <h6 class="fw-bold"><span class="badge bg-primary rounded-pill me-1">3</span> Masukkan Siswa-siswa Baru Kelas 10</h6>
+            <p class="text-muted small mb-2">
+                Masukkan siswa baru setelah proses kenaikan kelas selesai.
+            </p>
+            <a href="{{ route('siswa.baru.index') }}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-people-fill me-1"></i>Masukkan siswa-siswa baru kelas 10
+            </a>
+        </div>
+
     </div>
 </div>
 @endsection

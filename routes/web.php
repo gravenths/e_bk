@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\SiswaController;
+use App\Http\Controllers\SiswaBaruController;
 use App\Http\Controllers\PelanggaranController;
 use App\Http\Controllers\SuratPeringatanController;
 use App\Http\Controllers\LaporanController;
@@ -33,6 +34,10 @@ Route::middleware('auth')->group(function () {
     // Data Siswa
     Route::prefix('siswa')->name('siswa.')->group(function () {
         Route::get('/', [SiswaController::class, 'index'])->name('index');
+        Route::get('/baru', [SiswaBaruController::class, 'index'])->name('baru.index');
+        Route::get('/baru/unduh-template', [SiswaBaruController::class, 'unduhTemplate'])->name('baru.unduh-template');
+        Route::post('/baru/unggah', [SiswaBaruController::class, 'unggah'])->name('baru.unggah');
+        Route::post('/baru/simpan', [SiswaBaruController::class, 'simpan'])->name('baru.simpan');
         Route::get('/tambah', [SiswaController::class, 'create'])->name('create');
         Route::post('/', [SiswaController::class, 'store'])->name('store');
         Route::get('/{id}', [SiswaController::class, 'show'])->name('show');

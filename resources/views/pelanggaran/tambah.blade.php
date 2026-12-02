@@ -6,13 +6,6 @@
 <h2>Catat Pelanggaran Siswa Baru</h2>
 <p><a href="{{ route('pelanggaran.riwayat') }}">&larr; Kembali ke Riwayat Pelanggaran</a></p>
 
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        {{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-@endif
-
 <div class="card card-form-tambah" style="max-width:550px;">
     <form action="{{ route('pelanggaran.riwayat.store') }}" method="POST">
         @csrf

@@ -3,16 +3,45 @@
 @section('title', 'Daftar Siswa - E-BK')
 
 @section('content')
-<div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+@if(session('success_siswa_baru'))
+    @php $sb = session('success_siswa_baru'); @endphp
+    <div class="alert alert-success alert-dismissible fade show mt-2" role="alert">
+        <strong><i class="bi bi-check-circle-fill me-1"></i>Berhasil menyimpan {{ $sb['disimpan'] ?? 0 }} siswa baru kelas 10!</strong>
+        @if(!empty($sb['per_kelas']))
+            <ul class="mb-0 mt-1">
+                @foreach($sb['per_kelas'] as $kls => $jml)
+                    <li>Kelas {{ $kls }}: <strong>{{ $jml }}</strong> siswa</li>
+                @endforeach
+            </ul>
+        @endif
+        @php $totalLewat = ($sb['dilewati_error'] ?? 0) + count($sb['dilewati_bentrok'] ?? []); @endphp
+        @if($totalLewat > 0)
+            <div class="mt-1 small">
+                Baris dilewati: <strong>{{ $totalLewat }}</strong>
+                @if(!empty($sb['dilewati_bentrok']))
+                    (NIS sudah terdaftar sejak pratinjau: {{ implode(', ', $sb['dilewati_bentrok']) }})
+                @endif
+            </div>
+        @endif
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:8px;">
     <div style="display:flex; align-items:center; gap:12px;">
         <h2 style="margin:0;">Daftar Siswa</h2>
         <a href="{{ route('pengaturan.kelas') }}" class="btn btn-secondary" style="font-size:13px; padding:5px 12px;">
             <i class="bi bi-grid-3x3-gap-fill"></i> Lihat Daftar Kelas
         </a>
     </div>
-    <a href="{{ route('siswa.create') }}" class="btn-tambah">
-        <i class="bi bi-plus-circle-fill"></i> Tambah Siswa Baru
-    </a>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <a href="{{ route('siswa.baru.index') }}" class="btn btn-primary" style="font-size:14px;">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i>Masukkan siswa-siswa baru kelas 10
+        </a>
+        <a href="{{ route('siswa.create') }}" class="btn-tambah">
+            <i class="bi bi-plus-circle-fill"></i> Tambah Siswa Baru
+        </a>
+    </div>
 </div>
 
 <!-- Filter -->
