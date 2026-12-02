@@ -6,6 +6,13 @@
 <h2>Pengaturan Pengguna</h2>
 <p style="font-size:13px; color:#666;">Kelola akun Admin dan Guru Bimbingan Konseling (BK).</p>
 
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+    </div>
+@endif
+
 <div class="flex" style="margin-top:15px;">
     <!-- Form Tambah -->
     <div class="card flex-1">
@@ -72,10 +79,26 @@
                     <td><span class="badge bg-secondary">{{ $u->role ?: 'Belum diatur' }}</span></td>
                     <td>{{ $u->status }}</td>
                     @if(Auth::user()->role === 'Admin')
-                    <td>
-                        <button type="button" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#editUser{{ $loop->index }}">
-                            <i class="bi bi-pencil"></i> Edit
-                        </button>
+                    <td style="white-space:nowrap;">
+                        <div class="d-flex gap-1 align-items-center">
+                            <button type="button" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#editUser{{ $loop->index }}">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            @if((string) $u->id !== (string) Auth::id())
+                                <form action="{{ route('pengaturan.pengguna.destroy', $u->id) }}" method="POST" class="d-inline"
+                                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus pengguna {{ addslashes($u->name) }}?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="bi bi-trash"></i> Hapus
+                                    </button>
+                                </form>
+                            @else
+                                <button type="button" class="btn btn-secondary btn-sm" disabled title="Akun sedang digunakan">
+                                    <i class="bi bi-trash"></i> Hapus
+                                </button>
+                            @endif
+                        </div>
                     </td>
                     @endif
                 </tr>

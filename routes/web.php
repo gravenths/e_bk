@@ -97,6 +97,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengguna', [PengaturanController::class, 'pengguna'])->name('pengguna');
         Route::post('/pengguna', [PengaturanController::class, 'storePengguna'])->name('pengguna.store');
         Route::put('/pengguna/{id}', [PengaturanController::class, 'updatePengguna'])->name('pengguna.update');
+        Route::delete('/pengguna/{id}', [PengaturanController::class, 'destroyPengguna'])->name('pengguna.destroy');
     });
 
     // Kenaikan Kelas

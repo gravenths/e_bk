@@ -180,4 +180,19 @@ class PengaturanController extends Controller
 
         return redirect()->route('pengaturan.pengguna')->with('success', 'Data pengguna berhasil diperbarui.');
     }
+
+    public function destroyPengguna(Request $request, $id)
+    {
+        abort_unless($request->user()?->role === 'Admin', 403);
+
+        if ((string) $request->user()->id === (string) $id) {
+            return redirect()->route('pengaturan.pengguna')
+                ->with('error', 'Anda tidak dapat menghapus akun yang sedang digunakan untuk login.');
+        }
+
+        $u = User::findOrFail($id);
+        $u->delete();
+
+        return redirect()->route('pengaturan.pengguna')->with('success', 'Pengguna berhasil dihapus.');
+    }
 }

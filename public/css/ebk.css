@@ -21,6 +21,13 @@ html {
     zoom: 0.9;   /* Skala keseluruhan halaman setara browser zoom 90% */
 }
 
+/* Pastikan modal & backdrop Bootstrap menutupi 100% viewport saat html menggunakan zoom: 0.9 */
+.modal,
+.modal-backdrop {
+    width: calc(100vw / 0.9) !important;
+    height: calc(100vh / 0.9) !important;
+}
+
 html, body {
     background: var(--ebk-bg);
     color: var(--ebk-text);
