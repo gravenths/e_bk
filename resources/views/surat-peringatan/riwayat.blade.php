@@ -44,11 +44,12 @@
         </tr>
     </thead>
     <tbody>
+        @php $kembaliUrl = \App\Support\NavigasiKembali::saatIni(); @endphp
         @forelse($suratList as $s)
         <tr>
             <td><strong>{{ $s->nomor_surat }}</strong></td>
             <td>{{ $s->tanggal->format('d/m/Y') }}</td>
-            <td><a href="{{ route('siswa.show', $s->siswa_id) }}">{{ $s->siswa->nama ?? '-' }}</a></td>
+            <td><a href="{{ route('siswa.show', ['id' => $s->siswa_id, 'kembali' => $kembaliUrl]) }}">{{ $s->siswa->nama ?? '-' }}</a></td>
             <td>{{ $s->siswa->kelas ?? '-' }}</td>
             <td>
                 @if($s->jenis_sp === 'SP 3') <span class="badge badge-sp3">SP 3</span>
@@ -57,7 +58,7 @@
                 @endif
             </td>
             <td>
-                <a href="{{ route('surat-peringatan.cetak', $s->id) }}" target="_blank" class="btn">Cetak Surat</a>
+                <a href="{{ route('surat-peringatan.cetak', ['id' => $s->id, 'kembali' => $kembaliUrl]) }}" target="_blank" class="btn">Cetak Surat</a>
             </td>
         </tr>
         @empty

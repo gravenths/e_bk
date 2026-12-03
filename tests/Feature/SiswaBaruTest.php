@@ -119,9 +119,10 @@ class SiswaBaruTest extends TestCase
         $this->assertSame('Siswa Baru Kelas 10', $sheet1->getTitle());
         $this->assertSame('Petunjuk', $sheet2->getTitle());
 
-        // Cek urutan natural kelas 10 di dropdown C2
+        // Cek urutan natural kelas 10 di dropdown C2 dan format teks pada kolom Kelas (C2)
         $formulaKelas = $sheet1->getCell('C2')->getDataValidation()->getFormula1();
         $this->assertStringContainsString('10-1,10-2,10-10', $formulaKelas);
+        $this->assertSame(\PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_TEXT, $sheet1->getStyle('C2')->getNumberFormat()->getFormatCode());
         $this->assertSame('"L,P"', $sheet1->getCell('D2')->getDataValidation()->getFormula1());
     }
 

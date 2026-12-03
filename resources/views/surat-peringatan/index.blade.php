@@ -43,10 +43,11 @@
             </tr>
         </thead>
         <tbody>
+            @php $kembaliUrl = \App\Support\NavigasiKembali::saatIni(); @endphp
             @forelse($daftarKandidat as $k)
             <tr>
                 <td class="d-none d-md-table-cell">{{ $k->siswa->nis }}</td>
-                <td><a href="{{ route('siswa.show', $k->siswa->id) }}"><strong>{{ $k->siswa->nama }}</strong></a></td>
+                <td><a href="{{ route('siswa.show', ['id' => $k->siswa->id, 'kembali' => $kembaliUrl]) }}"><strong>{{ $k->siswa->nama }}</strong></a></td>
                 <td>{{ $k->siswa->kelas }}</td>
                 <td style="color:#cc0000; font-weight:bold;">{{ $k->total_poin }} Poin</td>
                 <td>
@@ -56,7 +57,7 @@
                     @endif
                 </td>
                 <td>
-                    <a href="{{ route('surat-peringatan.cetak-kandidat', ['siswaId' => $k->siswa->id, 'jenis_sp' => $k->jenis_sp]) }}" target="_blank" rel="noopener" class="btn btn-primary" style="min-height:44px;">
+                    <a href="{{ route('surat-peringatan.cetak-kandidat', ['siswaId' => $k->siswa->id, 'jenis_sp' => $k->jenis_sp, 'kembali' => $kembaliUrl]) }}" target="_blank" rel="noopener" class="btn btn-primary" style="min-height:44px;">
                         Cetak Surat
                     </a>
                 </td>

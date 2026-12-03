@@ -7,6 +7,7 @@ use App\Models\TahunAjaran;
 use App\Models\SpSetting;
 use App\Models\Kelas;
 use App\Models\User;
+use App\Support\NavigasiKembali;
 use Illuminate\Support\Facades\Hash;
 
 class PengaturanController extends Controller
@@ -119,7 +120,9 @@ class PengaturanController extends Controller
 
         $k->update($request->only(['nama', 'tingkat', 'status']));
 
-        return redirect()->route('pengaturan.kelas')->with('success', 'Data kelas berhasil diperbarui.');
+        $kembali = NavigasiKembali::dariRequest($request, route('pengaturan.kelas', [], false));
+
+        return redirect($kembali)->with('success', 'Data kelas berhasil diperbarui.');
     }
 
     // Pengguna

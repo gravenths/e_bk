@@ -3,13 +3,19 @@
 @section('title', 'Edit Siswa - E-BK')
 
 @section('content')
-<h2>Edit Data Siswa</h2>
-<p><a href="{{ route('siswa.show', $siswa->id) }}">&larr; Kembali ke Detail Siswa</a></p>
+@php
+    $kembaliUrl = \App\Support\NavigasiKembali::dariRequest(request(), route('siswa.index', [], false));
+@endphp
+<div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+    <a href="{{ $kembaliUrl }}" class="btn">&larr; Kembali</a>
+    <h2 style="margin:0;">Edit Data Siswa</h2>
+</div>
 
 <div class="card" style="max-width:500px;">
     <form action="{{ route('siswa.update', $siswa->id) }}" method="POST">
         @csrf
         @method('PUT')
+        <input type="hidden" name="kembali" value="{{ $kembaliUrl }}">
         <div class="form-group">
             <label>Nomor Induk Siswa (NIS)</label>
             <input type="text" name="nis" value="{{ old('nis', $siswa->nis) }}" required>
@@ -57,7 +63,7 @@
 
         <div style="margin-top:15px;">
             <button type="submit" class="btn btn-primary">Perbarui Data</button>
-            <a href="{{ route('siswa.show', $siswa->id) }}" class="btn">Batal</a>
+            <a href="{{ $kembaliUrl }}" class="btn">Batal</a>
         </div>
     </form>
 </div>

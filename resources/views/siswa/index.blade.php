@@ -84,11 +84,12 @@
                 </tr>
             </thead>
             <tbody>
+                @php $kembaliUrl = \App\Support\NavigasiKembali::saatIni(); @endphp
                 @forelse($siswa as $s)
                 @php $sp = $s->status_sp; @endphp
                 <tr>
                     <td>{{ $s->nis }}</td>
-                    <td class="td-left"><a href="{{ route('siswa.show', $s->id) }}"><strong>{{ $s->nama }}</strong></a></td>
+                    <td class="td-left"><a href="{{ route('siswa.show', ['id' => $s->id, 'kembali' => $kembaliUrl]) }}"><strong>{{ $s->nama }}</strong></a></td>
                     <td>{{ $s->kelas }}</td>
                     <td>{{ $s->jk }}</td>
                     <td style="color:#cc0000; font-weight:bold;">{{ $s->total_poin }} Poin</td>
@@ -100,11 +101,12 @@
                     </td>
                     <td>{{ $s->status }}</td>
                     <td>
-                        <a href="{{ route('siswa.show', $s->id) }}" class="btn">Detail</a>
-                        <a href="{{ route('siswa.edit', $s->id) }}" class="btn">Edit</a>
+                        <a href="{{ route('siswa.show', ['id' => $s->id, 'kembali' => $kembaliUrl]) }}" class="btn">Detail</a>
+                        <a href="{{ route('siswa.edit', ['id' => $s->id, 'kembali' => $kembaliUrl]) }}" class="btn">Edit</a>
                         <form action="{{ route('siswa.destroy', $s->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Hapus data siswa ini?')">
                             @csrf
                             @method('DELETE')
+                            <input type="hidden" name="kembali" value="{{ $kembaliUrl }}">
                             <button type="submit" class="btn btn-danger">Hapus</button>
                         </form>
                     </td>
@@ -139,7 +141,7 @@
     @php $sp = $s->status_sp; @endphp
     <div class="siswa-card-mobile">
         <div class="siswa-nama">
-            <a href="{{ route('siswa.show', $s->id) }}" style="color:inherit; text-decoration:none;">{{ $s->nama }}</a>
+            <a href="{{ route('siswa.show', ['id' => $s->id, 'kembali' => $kembaliUrl]) }}" style="color:inherit; text-decoration:none;">{{ $s->nama }}</a>
         </div>
         <div class="siswa-meta">
             NIS: {{ $s->nis }} &nbsp;|&nbsp; Kelas {{ $s->kelas }} &nbsp;|&nbsp; {{ $s->jk }}
@@ -160,7 +162,7 @@
                 <i class="bi bi-plus-circle-fill"></i> Catat
             </a>
             {{-- Detail --}}
-            <a href="{{ route('siswa.show', $s->id) }}" class="btn btn-primary btn-sm">
+            <a href="{{ route('siswa.show', ['id' => $s->id, 'kembali' => $kembaliUrl]) }}" class="btn btn-primary btn-sm">
                 <i class="bi bi-person-lines-fill"></i> Detail
             </a>
             {{-- Chat WA --}}
@@ -182,11 +184,12 @@
                     <i class="bi bi-three-dots-vertical"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="{{ route('siswa.edit', $s->id) }}"><i class="bi bi-pencil"></i> Edit</a></li>
+                    <li><a class="dropdown-item" href="{{ route('siswa.edit', ['id' => $s->id, 'kembali' => $kembaliUrl]) }}"><i class="bi bi-pencil"></i> Edit</a></li>
                     <li>
                         <form action="{{ route('siswa.destroy', $s->id) }}" method="POST" onsubmit="return confirm('Hapus data siswa ini?')">
                             @csrf
                             @method('DELETE')
+                            <input type="hidden" name="kembali" value="{{ $kembaliUrl }}">
                             <button type="submit" class="dropdown-item text-danger"><i class="bi bi-trash"></i> Hapus</button>
                         </form>
                     </li>

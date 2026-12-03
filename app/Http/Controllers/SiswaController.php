@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Siswa;
 use App\Models\Kelas;
 use App\Models\SpSetting;
+use App\Support\NavigasiKembali;
 
 class SiswaController extends Controller
 {
@@ -106,14 +107,22 @@ class SiswaController extends Controller
 
         $siswa->update($request->only(['nis', 'nama', 'kelas', 'jk', 'status', 'nama_wali', 'no_wa_wali']));
 
-        return redirect()->route('siswa.show', $id)->with('success', 'Data siswa berhasil diperbarui.');
+        $params = ['id' => $id];
+        if ($request->filled('kembali')) {
+            $params['kembali'] = NavigasiKembali::dariRequest($request, route('siswa.index', [], false));
+        }
+
+        return redirect()->route('siswa.show', $params)
+            ->with('success', 'Data siswa berhasil diperbarui.');
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $siswa = Siswa::findOrFail($id);
         $siswa->delete();
 
-        return redirect()->route('siswa.index')->with('success', 'Data siswa berhasil dihapus.');
+        $kembali = NavigasiKembali::dariRequest($request, route('siswa.index', [], false));
+
+        return redirect($kembali)->with('success', 'Data siswa berhasil dihapus.');
     }
 }

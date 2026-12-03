@@ -3,6 +3,9 @@
 @section('title', 'Detail Siswa - ' . $siswa->nama)
 
 @section('content')
+@php
+    $kembaliUrl = \App\Support\NavigasiKembali::dariRequest(request(), route('siswa.index', [], false));
+@endphp
 <div style="display:flex; justify-content:space-between; align-items:center;">
     <div>
         <h2>{{ $siswa->nama }}</h2>
@@ -12,8 +15,8 @@
         <a href="{{ route('pelanggaran.riwayat') }}?siswa_id={{ $siswa->id }}" class="btn-tambah">
             <i class="bi bi-plus-circle-fill"></i> Catat Pelanggaran
         </a>
-        <a href="{{ route('siswa.edit', $siswa->id) }}" class="btn">Edit Siswa</a>
-        <a href="{{ route('siswa.index') }}" class="btn">&larr; Kembali</a>
+        <a href="{{ route('siswa.edit', ['id' => $siswa->id, 'kembali' => $kembaliUrl]) }}" class="btn">Edit Siswa</a>
+        <a href="{{ $kembaliUrl }}" class="btn">&larr; Kembali</a>
     </div>
 </div>
 

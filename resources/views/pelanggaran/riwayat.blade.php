@@ -156,11 +156,12 @@
         </tr>
     </thead>
     <tbody>
+        @php $kembaliUrl = \App\Support\NavigasiKembali::saatIni(); @endphp
         @forelse($riwayat as $r)
         <tr>
             <td>{{ $r->tanggal->format('d/m/Y') }}</td>
             <td class="td-left">
-                <a href="{{ route('siswa.show', $r->siswa_id) }}">
+                <a href="{{ route('siswa.show', ['id' => $r->siswa_id, 'kembali' => $kembaliUrl]) }}">
                     <strong>{{ $r->siswa->nama ?? '-' }}</strong>
                 </a>
             </td>
@@ -175,6 +176,7 @@
                       onsubmit="return confirm('Hapus riwayat pelanggaran ini?')">
                     @csrf
                     @method('DELETE')
+                    <input type="hidden" name="kembali" value="{{ $kembaliUrl }}">
                     <button type="submit" class="btn btn-danger">Hapus</button>
                 </form>
             </td>

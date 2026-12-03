@@ -69,30 +69,6 @@
     </div>
 @endif
 
-{{-- Tombol aksi atas --}}
-<div class="card mb-4 border-primary">
-    <div class="card-body d-flex flex-wrap gap-2 align-items-center">
-        <form id="form-simpan-siswa-baru" action="{{ route('siswa.baru.simpan') }}" method="POST"
-              onsubmit="return konfirmasiSimpan({{ $totalError }}, {{ $totalValid }})">
-            @csrf
-            <input type="hidden" name="token" value="{{ $token }}">
-            <button type="submit" class="btn btn-success btn-simpan-siswa-baru" {{ $totalValid === 0 ? 'disabled' : '' }}>
-                <i class="bi bi-check2-circle me-1"></i>Simpan {{ $totalValid }} Siswa Valid
-            </button>
-        </form>
-
-        <a href="{{ route('siswa.baru.index') }}" class="btn btn-outline-secondary">
-            <i class="bi bi-x-circle me-1"></i>Batal
-        </a>
-
-        @if($totalValid === 0)
-            <span class="text-danger small ms-2">
-                <i class="bi bi-exclamation-triangle-fill me-1"></i>Tidak ada baris valid untuk disimpan.
-            </span>
-        @endif
-    </div>
-</div>
-
 {{-- Tabel pratinjau --}}
 <div class="card mb-4 shadow-sm">
     <div class="card-body p-0">
@@ -161,13 +137,23 @@
 </div>
 
 {{-- Tombol aksi bawah --}}
-<div class="d-flex flex-wrap gap-2 mb-4">
-    <button type="submit" form="form-simpan-siswa-baru" class="btn btn-success btn-simpan-siswa-baru" {{ $totalValid === 0 ? 'disabled' : '' }}>
-        <i class="bi bi-check2-circle me-1"></i>Simpan {{ $totalValid }} Siswa Valid
-    </button>
+<div class="d-flex flex-wrap gap-2 align-items-center mb-4">
+    <form id="form-simpan-siswa-baru" action="{{ route('siswa.baru.simpan') }}" method="POST"
+          onsubmit="return konfirmasiSimpan({{ $totalError }}, {{ $totalValid }})">
+        @csrf
+        <input type="hidden" name="token" value="{{ $token }}">
+        <button type="submit" class="btn btn-success btn-simpan-siswa-baru" {{ $totalValid === 0 ? 'disabled' : '' }}>
+            <i class="bi bi-check2-circle me-1"></i>Simpan {{ $totalValid }} Siswa Valid
+        </button>
+    </form>
     <a href="{{ route('siswa.baru.index') }}" class="btn btn-outline-secondary">
         <i class="bi bi-x-circle me-1"></i>Batal
     </a>
+    @if($totalValid === 0)
+        <span class="text-danger small ms-2">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>Tidak ada baris valid untuk disimpan.
+        </span>
+    @endif
 </div>
 @endsection
 

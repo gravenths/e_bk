@@ -6,7 +6,7 @@
 <div style="display:flex; justify-content:space-between; align-items:center;" class="no-print">
     <h2>Export Data Siswa Kelas {{ $k->nama }}</h2>
     <div>
-        <a href="{{ route('pengaturan.kelas') }}" class="btn" style="background:#666; color:#fff;">&larr; Kembali</a>
+        <a href="{{ \App\Support\NavigasiKembali::dariRequest(request(), route('pengaturan.kelas', [], false)) }}" class="btn" style="background:#666; color:#fff;">&larr; Kembali</a>
         <button onclick="exportAsWord('word-export-content', 'Data-Siswa-Kelas-{{ str_replace(' ', '-', $k->nama) }}.docx')" class="btn btn-primary">Unduh Word</button>
     </div>
 </div>

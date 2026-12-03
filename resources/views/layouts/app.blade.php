@@ -153,11 +153,6 @@
     </div>
 </main>
 
-{{-- ================= FOOTER ================= --}}
-<footer class="ebk-footer">
-    &copy; {{ now()->year }} Sistem Informasi Bimbingan Konseling - SMA Negeri 8 Kota Banjarmasin
-</footer>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     window.exportAsWord = async function (elementId, filename) {

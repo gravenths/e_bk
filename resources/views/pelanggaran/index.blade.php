@@ -82,18 +82,20 @@
                 </tr>
             </thead>
             <tbody>
+                @php $kembaliUrl = \App\Support\NavigasiKembali::saatIni(); @endphp
                 @forelse($jenisPelanggaran as $i => $jp)
                 <tr>
                     <td>{{ $i + 1 }}</td>
                     <td class="td-left"><strong>{{ $jp->nama }}</strong></td>
                     <td style="color:#cc0000; font-weight:bold;">+{{ $jp->poin }}</td>
                     <td>
-                        <a href="{{ route('pelanggaran.jenis.edit', $jp->id) }}" class="btn">Edit</a>
+                        <a href="{{ route('pelanggaran.jenis.edit', ['id' => $jp->id, 'kembali' => $kembaliUrl]) }}" class="btn">Edit</a>
                         <form action="{{ route('pelanggaran.jenis.destroy', $jp->id) }}" method="POST"
                               style="display:inline;"
                               onsubmit="return confirm('Hapus jenis pelanggaran ini?')">
                             @csrf
                             @method('DELETE')
+                            <input type="hidden" name="kembali" value="{{ $kembaliUrl }}">
                             <button type="submit" class="btn btn-danger">Hapus</button>
                         </form>
                     </td>

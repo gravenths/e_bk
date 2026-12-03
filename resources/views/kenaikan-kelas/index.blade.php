@@ -9,50 +9,50 @@
 
 {{-- Alert sukses ringkasan (satu proses berurutan) --}}
 @if(session('success_ringkasan'))
-    @php $sr = session('success_ringkasan'); @endphp
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <strong><i class="bi bi-check-circle-fill me-1"></i>Proses Kenaikan Kelas berhasil dijalankan!</strong>
-        <ul class="mb-0 mt-2">
-            <li><strong>Kelas 12 → Lulus / Nonaktif:</strong> {{ $sr['kelas12_lulus'] ?? 0 }} siswa dinonaktifkan.</li>
-            <li>
-                <strong>Kelas 11 → Kelas 12:</strong> {{ $sr['kelas11_naik'] ?? 0 }} siswa naik ke kelas 12.
-                @if(!empty($sr['kelas11_per_kelas']))
-                    <span class="text-muted small">
-                        (@foreach($sr['kelas11_per_kelas'] as $k12 => $jml){{ $k12 }}: {{ $jml }} siswa{{ $loop->last ? '' : ', ' }}@endforeach)
-                    </span>
-                @endif
-            </li>
-            <li>
-                <strong>Kelas 10 → Kelas 11:</strong> {{ $sr['kelas10_dipindah'] ?? 0 }} siswa dipindahkan sesuai Excel.
-                @if(!empty($sr['kelas10_per_kelas']))
-                    <ul class="mb-0 mt-1">
-                        @foreach($sr['kelas10_per_kelas'] as $k11 => $jml)
-                            <li>Kelas {{ $k11 }}: <strong>{{ $jml }}</strong> siswa</li>
-                        @endforeach
-                    </ul>
-                @endif
-            </li>
-            <li><strong>Kelas 10 tetap (belum masuk Excel):</strong> {{ $sr['kelas10_tetap'] ?? 0 }} siswa tidak berubah.</li>
-            @if(($sr['dilewati_error'] ?? 0) > 0)
-                <li class="text-danger"><strong>Baris error di Excel dilewati:</strong> {{ $sr['dilewati_error'] }} baris.</li>
+@php $sr = session('success_ringkasan'); @endphp
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+    <strong><i class="bi bi-check-circle-fill me-1"></i>Proses Kenaikan Kelas berhasil dijalankan!</strong>
+    <ul class="mb-0 mt-2">
+        <li><strong>Kelas 12 → Lulus / Nonaktif:</strong> {{ $sr['kelas12_lulus'] ?? 0 }} siswa dinonaktifkan.</li>
+        <li>
+            <strong>Kelas 11 → Kelas 12:</strong> {{ $sr['kelas11_naik'] ?? 0 }} siswa naik ke kelas 12.
+            @if(!empty($sr['kelas11_per_kelas']))
+            <span class="text-muted small">
+                (@foreach($sr['kelas11_per_kelas'] as $k12 => $jml){{ $k12 }}: {{ $jml }} siswa{{ $loop->last ? '' : ', ' }}@endforeach)
+            </span>
             @endif
-            @if(!empty($sr['dilewati_validasi_ulang']))
-                <li class="text-warning-emphasis">
-                    <strong>Dilewati saat validasi ulang (tidak lagi siswa aktif kelas 10):</strong>
-                    {{ implode(', ', $sr['dilewati_validasi_ulang']) }}
-                </li>
+        </li>
+        <li>
+            <strong>Kelas 10 → Kelas 11:</strong> {{ $sr['kelas10_dipindah'] ?? 0 }} siswa dipindahkan sesuai Excel.
+            @if(!empty($sr['kelas10_per_kelas']))
+            <ul class="mb-0 mt-1">
+                @foreach($sr['kelas10_per_kelas'] as $k11 => $jml)
+                <li>Kelas {{ $k11 }}: <strong>{{ $jml }}</strong> siswa</li>
+                @endforeach
+            </ul>
             @endif
-        </ul>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
+        </li>
+        <li><strong>Kelas 10 tetap (belum masuk Excel):</strong> {{ $sr['kelas10_tetap'] ?? 0 }} siswa tidak berubah.</li>
+        @if(($sr['dilewati_error'] ?? 0) > 0)
+        <li class="text-danger"><strong>Baris error di Excel dilewati:</strong> {{ $sr['dilewati_error'] }} baris.</li>
+        @endif
+        @if(!empty($sr['dilewati_validasi_ulang']))
+        <li class="text-warning-emphasis">
+            <strong>Dilewati saat validasi ulang (tidak lagi siswa aktif kelas 10):</strong>
+            {{ implode(', ', $sr['dilewati_validasi_ulang']) }}
+        </li>
+        @endif
+    </ul>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
 @endif
 
 {{-- Alert error session --}}
 @if(session('error'))
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ session('error') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ session('error') }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
 @endif
 
 {{-- Kotak Ketentuan --}}
@@ -65,7 +65,7 @@
             <li><strong>Kelas 10 → 11:</strong> Pembagian kelas baru ditentukan oleh Guru BK melalui template Excel (peminatan). Siswa kelas 10 yang tidak tercantum di Excel tidak berubah kelasnya.</li>
         </ul>
         <p class="mb-0 small text-muted">
-            <i class="bi bi-layers-fill text-primary me-1"></i>
+
             Seluruh tahapan di atas (kelulusan kelas 12, kenaikan kelas 11 → 12, dan pembagian kelas 10 → 11) dijalankan sekaligus secara berurutan dalam satu transaksi ketika Anda menekan tombol <strong>Kenaikan Kelas</strong> di halaman pratinjau setelah mengunggah file Excel.
         </p>
     </div>
@@ -132,9 +132,9 @@
                     <div class="col-sm-6 col-md-5">
                         <label for="file_excel" class="form-label small">File Excel (.xlsx / .xls, maks. 5 MB)</label>
                         <input type="file" class="form-control form-control-sm @error('file_excel') is-invalid @enderror"
-                               id="file_excel" name="file_excel" accept=".xlsx,.xls">
+                            id="file_excel" name="file_excel" accept=".xlsx,.xls">
                         @error('file_excel')
-                            <div class="invalid-feedback">{{ $message }}</div>
+                        <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
                     <div class="col-auto">

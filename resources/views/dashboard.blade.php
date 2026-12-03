@@ -42,10 +42,11 @@
                 </tr>
             </thead>
             <tbody>
+                @php $kembaliUrl = \App\Support\NavigasiKembali::saatIni(); @endphp
                 @forelse($riwayatTerbaru as $r)
                 <tr>
                     <td>{{ $r->tanggal->format('d/m/Y') }}</td>
-                    <td><a href="{{ route('siswa.show', $r->siswa_id) }}">{{ $r->siswa->nama ?? '-' }}</a></td>
+                    <td><a href="{{ route('siswa.show', ['id' => $r->siswa_id, 'kembali' => $kembaliUrl]) }}">{{ $r->siswa->nama ?? '-' }}</a></td>
                     <td>{{ $r->siswa->kelas ?? '-' }}</td>
                     <td>{{ $r->jenisPelanggaran->nama ?? '-' }}</td>
                     <td style="color:#cc0000; font-weight:bold;">+{{ $r->jenisPelanggaran->poin ?? 0 }}</td>
@@ -76,7 +77,7 @@
             <tbody>
                 @foreach($topSiswa as $s)
                 <tr>
-                    <td><a href="{{ route('siswa.show', $s->id) }}">{{ $s->nama }}</a></td>
+                    <td><a href="{{ route('siswa.show', ['id' => $s->id, 'kembali' => $kembaliUrl]) }}">{{ $s->nama }}</a></td>
                     <td>{{ $s->kelas }}</td>
                     <td style="color:#cc0000; font-weight:bold;">{{ $s->total_poin }}</td>
                     <td>

@@ -105,31 +105,6 @@ $jumlahKelas10Tetap = count($result['siswa_belum_masuk']);
     </div>
 </div>
 
-{{-- Tombol Aksi Atas --}}
-<div class="card mb-4 border-primary">
-    <div class="card-body d-flex flex-wrap gap-2 align-items-center">
-        <button type="button"
-            class="btn btn-success btn-kenaikan-kelas"
-            data-bs-toggle="modal"
-            data-bs-target="#modalKonfirmasiKenaikan"
-            {{ $totalValid === 0 ? 'disabled' : '' }}>
-            <i class="bi bi-check2-all me-1"></i>Kenaikan Kelas
-        </button>
-
-        <a href="{{ route('kenaikan-kelas.index') }}" class="btn btn-outline-secondary">
-            <i class="bi bi-x-circle me-1"></i>Batal
-        </a>
-
-        <a href="{{ route('kenaikan-kelas.index') }}" class="btn btn-outline-primary">
-            <i class="bi bi-upload me-1"></i>Unggah Ulang
-        </a>
-
-        @if($totalValid === 0)
-        <span class="text-danger small ms-2"><i class="bi bi-exclamation-triangle-fill me-1"></i>Tidak ada baris valid kelas 10 — tombol Kenaikan Kelas dinonaktifkan.</span>
-        @endif
-    </div>
-</div>
-
 {{-- Blok per kelas tujuan --}}
 @foreach($result['blok'] as $blok)
 @php

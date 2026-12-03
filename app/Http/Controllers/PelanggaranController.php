@@ -7,6 +7,7 @@ use App\Models\JenisPelanggaran;
 use App\Models\RiwayatPelanggaran;
 use App\Models\Siswa;
 use App\Models\Kelas;
+use App\Support\NavigasiKembali;
 use Illuminate\Support\Facades\Auth;
 
 class PelanggaranController extends Controller
@@ -62,15 +63,19 @@ class PelanggaranController extends Controller
 
         $jp->update($request->only(['nama', 'poin']));
 
-        return redirect()->route('pelanggaran.index')->with('success', 'Jenis pelanggaran berhasil diperbarui.');
+        $kembali = NavigasiKembali::dariRequest($request, route('pelanggaran.index', [], false));
+
+        return redirect($kembali)->with('success', 'Jenis pelanggaran berhasil diperbarui.');
     }
 
-    public function destroyJenis($id)
+    public function destroyJenis(Request $request, $id)
     {
         $jp = JenisPelanggaran::findOrFail($id);
         $jp->delete();
 
-        return redirect()->route('pelanggaran.index')->with('success', 'Jenis pelanggaran berhasil dihapus.');
+        $kembali = NavigasiKembali::dariRequest($request, route('pelanggaran.index', [], false));
+
+        return redirect($kembali)->with('success', 'Jenis pelanggaran berhasil dihapus.');
     }
 
     // Riwayat Pelanggaran
@@ -179,11 +184,13 @@ class PelanggaranController extends Controller
         return redirect()->route('pelanggaran.riwayat')->with('success', $success);
     }
 
-    public function destroyRiwayat($id)
+    public function destroyRiwayat(Request $request, $id)
     {
         $riwayat = RiwayatPelanggaran::findOrFail($id);
         $riwayat->delete();
 
-        return redirect()->route('pelanggaran.riwayat')->with('success', 'Riwayat pelanggaran berhasil dihapus.');
+        $kembali = NavigasiKembali::dariRequest($request, route('pelanggaran.riwayat', [], false));
+
+        return redirect($kembali)->with('success', 'Riwayat pelanggaran berhasil dihapus.');
     }
 }

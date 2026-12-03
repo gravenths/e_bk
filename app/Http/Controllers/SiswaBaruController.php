@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
@@ -67,8 +68,9 @@ class SiswaBaruController extends Controller
             'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FFB0BEC5']]],
         ]);
 
-        // Kolom NIS & No WA Wali berformat Teks agar 0 di depan tidak hilang
+        // Kolom NIS, Kelas, & No WA Wali berformat Teks agar 0 di depan tidak hilang dan kelas (mis. 10-1) tidak berubah jadi tanggal
         $sheet->getStyle("A2:A{$maxRow}")->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_TEXT);
+        $sheet->getStyle("C2:C{$maxRow}")->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_TEXT);
         $sheet->getStyle("F2:F{$maxRow}")->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_TEXT);
 
         // Lebar kolom
@@ -116,7 +118,10 @@ class SiswaBaruController extends Controller
         // Simpan daftar kelas 10 di kolom tersembunyi Z pada sheet Petunjuk sebagai sumber dropdown
         $namaKelasList = $kelas10->pluck('nama')->values();
         foreach ($namaKelasList as $idx => $namaKls) {
-            $petunjuk->setCellValue('Z' . ($idx + 1), $namaKls);
+            $petunjuk->setCellValueExplicit('Z' . ($idx + 1), (string) $namaKls, DataType::TYPE_STRING);
+        }
+        if ($namaKelasList->isNotEmpty()) {
+            $petunjuk->getStyle('Z1:Z' . $namaKelasList->count())->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_TEXT);
         }
         $petunjuk->getColumnDimension('Z')->setVisible(false);
 

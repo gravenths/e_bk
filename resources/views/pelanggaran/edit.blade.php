@@ -3,13 +3,17 @@
 @section('title', 'Edit Jenis Pelanggaran - E-BK')
 
 @section('content')
+@php
+    $kembaliUrl = \App\Support\NavigasiKembali::dariRequest(request(), route('pelanggaran.index', [], false));
+@endphp
 <h2>Edit Jenis Pelanggaran</h2>
-<p><a href="{{ route('pelanggaran.index') }}">&larr; Kembali ke Master Pelanggaran</a></p>
+<p><a href="{{ $kembaliUrl }}">&larr; Kembali ke Master Pelanggaran</a></p>
 
 <div class="card" style="max-width:500px;">
     <form action="{{ route('pelanggaran.jenis.update', $jp->id) }}" method="POST">
         @csrf
         @method('PUT')
+        <input type="hidden" name="kembali" value="{{ $kembaliUrl }}">
 
         <div class="form-group">
             <label>Nama Pelanggaran</label>
@@ -23,7 +27,7 @@
 
         <div style="margin-top:15px;">
             <button type="submit" class="btn btn-primary">Perbarui Pelanggaran</button>
-            <a href="{{ route('pelanggaran.index') }}" class="btn">Batal</a>
+            <a href="{{ $kembaliUrl }}" class="btn">Batal</a>
         </div>
     </form>
 </div>

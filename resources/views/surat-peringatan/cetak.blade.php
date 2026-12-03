@@ -44,8 +44,11 @@
     </style>
 </head>
 <body>
+    @php
+        $kembaliUrl = \App\Support\NavigasiKembali::dariRequest(request(), route('surat-peringatan.index', [], false));
+    @endphp
     <div class="no-print">
-        <a href="{{ route('surat-peringatan.index') }}" class="btn" style="background:#666;">&larr; Kembali</a>
+        <a href="{{ $kembaliUrl }}" class="btn" style="background:#666;">&larr; Kembali</a>
         <a href="{{ request()->fullUrlWithQuery(['format' => 'docx']) }}" class="btn">Unduh Word (.docx)</a>
     </div>
 

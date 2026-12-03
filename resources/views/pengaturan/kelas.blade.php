@@ -48,6 +48,10 @@
             </thead>
             <tbody>
                 @forelse($kelases as $k)
+                @php
+                    $isTerbuka = request('kelas_buka') === $k->nama;
+                    $kembaliKelas = \App\Support\NavigasiKembali::saatIniDenganQuery(['kelas_buka' => $k->nama]);
+                @endphp
                 {{-- Baris nama kelas --}}
                 <tr>
                     <td>
@@ -56,9 +60,9 @@
                             class="btn-kelas-toggle"
                             onclick="toggleSiswa('kelas-{{ $loop->index }}')"
                             title="Lihat siswa di kelas ini"
-                            aria-expanded="false"
+                            aria-expanded="{{ $isTerbuka ? 'true' : 'false' }}"
                         >
-                            <i class="bi bi-chevron-right toggle-icon" id="icon-kelas-{{ $loop->index }}"></i>
+                            <i class="bi {{ $isTerbuka ? 'bi-chevron-down' : 'bi-chevron-right' }} toggle-icon" id="icon-kelas-{{ $loop->index }}"></i>
                         </button>
                         <strong>Kelas {{ $k->nama }}</strong>
                     </td>
@@ -70,15 +74,16 @@
                             <input type="hidden" name="nama" value="{{ $k->nama }}">
                             <input type="hidden" name="tingkat" value="{{ $k->tingkat }}">
                             <input type="hidden" name="status" value="{{ $k->status === 'Aktif' ? 'Nonaktif' : 'Aktif' }}">
+                            <input type="hidden" name="kembali" value="{{ $kembaliKelas }}">
                             <button type="submit" class="btn">{{ $k->status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                         </form>
-                        <a href="{{ route('pengaturan.kelas.export', $k->id) }}" class="btn" title="Export / cetak laporan data siswa kelas ini">
+                        <a href="{{ route('pengaturan.kelas.export', ['id' => $k->id, 'kembali' => $kembaliKelas]) }}" class="btn" title="Export / cetak laporan data siswa kelas ini">
                             <i class="bi bi-file-earmark-spreadsheet"></i> Export
                         </a>
                     </td>
                 </tr>
                 {{-- Baris daftar siswa (tersembunyi, muncul saat dropdown ditekan) --}}
-                <tr id="kelas-{{ $loop->index }}" class="kelas-siswa-row" style="display:none;">
+                <tr id="kelas-{{ $loop->index }}" class="kelas-siswa-row" style="{{ $isTerbuka ? '' : 'display:none;' }}">
                     <td colspan="3" style="padding:0; background:#f7f9ff; border-top:none;">
                         @if($k->siswa->isEmpty())
                             <p style="margin:10px 16px; font-size:13px; color:#888;">Belum ada siswa di kelas ini.</p>
@@ -103,7 +108,7 @@
                                         <td style="text-align:center;">{{ $i + 1 }}</td>
                                         <td style="text-align:center;">{{ $s->nis }}</td>
                                         <td style="text-align:left;">
-                                            <a href="{{ route('siswa.show', $s->id) }}"><strong>{{ $s->nama }}</strong></a>
+                                            <a href="{{ route('siswa.show', ['id' => $s->id, 'kembali' => $kembaliKelas]) }}"><strong>{{ $s->nama }}</strong></a>
                                         </td>
                                         <td style="text-align:center;">{{ $s->jk }}</td>
                                         <td style="text-align:center; color:#cc0000; font-weight:bold;">{{ $s->total_poin }} Poin</td>
@@ -116,11 +121,12 @@
                                         </td>
                                         <td style="text-align:center;">{{ $s->status }}</td>
                                         <td style="text-align:center; white-space:nowrap;">
-                                            <a href="{{ route('siswa.show', $s->id) }}" class="btn">Detail</a>
-                                            <a href="{{ route('siswa.edit', $s->id) }}" class="btn">Edit</a>
+                                            <a href="{{ route('siswa.show', ['id' => $s->id, 'kembali' => $kembaliKelas]) }}" class="btn">Detail</a>
+                                            <a href="{{ route('siswa.edit', ['id' => $s->id, 'kembali' => $kembaliKelas]) }}" class="btn">Edit</a>
                                             <form action="{{ route('siswa.destroy', $s->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Hapus data siswa ini?')">
                                                 @csrf
                                                 @method('DELETE')
+                                                <input type="hidden" name="kembali" value="{{ $kembaliKelas }}">
                                                 <button type="submit" class="btn btn-danger">Hapus</button>
                                             </form>
                                         </td>
