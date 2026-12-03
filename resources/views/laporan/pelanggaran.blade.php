@@ -29,8 +29,9 @@
                     @endforeach
                 </select>
             </div>
-            <div style="align-self:flex-end; margin-bottom:12px;">
-                <button type="submit" class="btn">Filter</button>
+            <div style="align-self:flex-end; margin-bottom:12px; display:flex; gap:6px;">
+                <button type="submit" class="btn">Cari</button>
+                <a href="{{ route('laporan.pelanggaran') }}" class="btn">Hapus filter</a>
             </div>
         </div>
     </form>

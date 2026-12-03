@@ -8,7 +8,7 @@
 <div class="card" style="margin-top:15px;">
     <form method="GET" action="{{ route('surat-peringatan.index') }}">
         <div class="row g-2 align-items-end">
-            <div class="col-12 col-md-7">
+            <div class="col-12 col-md-6">
                 <label for="searchSiswaSp" class="form-label">Cari siswa</label>
                 <input id="searchSiswaSp" type="text" name="search" value="{{ request('search') }}" placeholder="Cari NIS atau nama siswa..." class="form-control">
             </div>
@@ -21,8 +21,9 @@
                     <option value="SP 3" {{ request('jenis_sp') == 'SP 3' ? 'selected' : '' }}>SP 3</option>
                 </select>
             </div>
-            <div class="col-12 col-md-2 d-grid">
-                <button type="submit" class="btn btn-primary" style="min-height:44px;">Cari / Filter</button>
+            <div class="col-12 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn" style="min-height:44px; white-space:nowrap;">Cari</button>
+                <a href="{{ route('surat-peringatan.index') }}" class="btn" style="min-height:44px; white-space:nowrap; display:inline-flex; align-items:center;">Hapus filter</a>
             </div>
         </div>
     </form>

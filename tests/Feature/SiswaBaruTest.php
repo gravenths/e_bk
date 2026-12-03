@@ -64,7 +64,9 @@ class SiswaBaruTest extends TestCase
         $this->actingAs($this->guruBk)
             ->get(route('siswa.index'))
             ->assertOk()
-            ->assertSee('Masukkan siswa-siswa baru kelas 10');
+            ->assertSee('Daftar Siswa')
+            ->assertSee('Daftar Kelas')
+            ->assertDontSee('Masukkan siswa-siswa baru kelas 10');
 
         $this->actingAs($this->guruBk)
             ->get(route('kenaikan-kelas.index'))

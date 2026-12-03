@@ -147,6 +147,45 @@ body {
     color: #fff;
 }
 
+/* Segmented toggle Daftar Siswa | Daftar Kelas */
+.ebk-segmented {
+    display: inline-flex;
+    align-items: center;
+    background: #fff;
+    border: 1.5px solid var(--ebk-navy);
+    border-radius: 6px;
+    padding: 3px;
+    gap: 3px;
+}
+
+.ebk-segmented-btn {
+    display: inline-block;
+    padding: 6px 16px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 4px;
+    text-decoration: none;
+    color: var(--ebk-navy);
+    background: #fff;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ebk-segmented-btn:hover {
+    background: #eef2ff;
+    color: var(--ebk-navy);
+    text-decoration: none;
+}
+
+.ebk-segmented-btn.active {
+    background: var(--ebk-navy);
+    color: #fff;
+}
+
+.ebk-segmented-btn.active:hover {
+    background: var(--ebk-navy-dark);
+    color: #fff;
+}
+
 .ebk-nav .dropdown-toggle::after {
     border-width: .3em .3em 0;
     vertical-align: .15em;

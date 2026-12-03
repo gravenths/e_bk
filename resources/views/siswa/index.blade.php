@@ -27,21 +27,14 @@
     </div>
 @endif
 
-<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:8px;">
-    <div style="display:flex; align-items:center; gap:12px;">
-        <h2 style="margin:0;">Daftar Siswa</h2>
-        <a href="{{ route('pengaturan.kelas') }}" class="btn btn-secondary" style="font-size:13px; padding:5px 12px;">
-            <i class="bi bi-grid-3x3-gap-fill"></i> Lihat Daftar Kelas
-        </a>
+<div class="d-flex align-items-center flex-wrap gap-3" style="margin-top:8px;">
+    <div class="ebk-segmented" role="group" aria-label="Navigasi Siswa dan Kelas">
+        <a href="{{ route('siswa.index') }}" class="ebk-segmented-btn active">Daftar Siswa</a>
+        <a href="{{ route('pengaturan.kelas') }}" class="ebk-segmented-btn">Daftar Kelas</a>
     </div>
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-        <a href="{{ route('siswa.baru.index') }}" class="btn btn-primary" style="font-size:14px;">
-            <i class="bi bi-file-earmark-spreadsheet me-1"></i>Masukkan siswa-siswa baru kelas 10
-        </a>
-        <a href="{{ route('siswa.create') }}" class="btn-tambah">
-            <i class="bi bi-plus-circle-fill"></i> Tambah Siswa Baru
-        </a>
-    </div>
+    <a href="{{ route('siswa.create') }}" class="btn-tambah">
+        <i class="bi bi-plus-circle-fill"></i> Tambah Siswa Baru
+    </a>
 </div>
 
 <!-- Filter -->
@@ -67,6 +60,7 @@
             <div class="col-12 col-md-5 d-flex gap-2">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari NIS atau Nama Siswa..." style="padding:6px; width:100%; font-size:16px; min-height:44px;">
                 <button type="submit" class="btn" style="white-space:nowrap; min-height:44px;">Cari</button>
+                <a href="{{ route('siswa.index') }}" class="btn" style="white-space:nowrap; min-height:44px; display:inline-flex; align-items:center;">Hapus filter</a>
             </div>
         </div>
     </form>

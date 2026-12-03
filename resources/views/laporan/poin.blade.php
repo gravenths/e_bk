@@ -31,6 +31,9 @@
                     <option value="Belum" {{ request('status_sp') == 'Belum' ? 'selected' : '' }}>Belum SP</option>
                 </select>
             </div>
+            <div style="align-self:flex-end; margin-bottom:12px;">
+                <a href="{{ route('laporan.poin') }}" class="btn">Hapus filter</a>
+            </div>
         </div>
     </form>
 </div>

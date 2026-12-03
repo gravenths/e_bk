@@ -29,8 +29,9 @@
                     <option value="SP 3" {{ request('jenis_sp') == 'SP 3' ? 'selected' : '' }}>SP 3</option>
                 </select>
             </div>
-            <div style="align-self:flex-end; margin-bottom:12px;">
-                <button type="submit" class="btn">Filter</button>
+            <div style="align-self:flex-end; margin-bottom:12px; display:flex; gap:6px;">
+                <button type="submit" class="btn">Cari</button>
+                <a href="{{ route('laporan.surat') }}" class="btn">Hapus filter</a>
             </div>
         </div>
     </form>

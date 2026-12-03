@@ -13,7 +13,7 @@
     <div style="display:flex; flex-direction:column; gap:15px; flex:1;">
 
         {{-- Form Tambah Jenis Pelanggaran --}}
-        <div class="card" style="margin-bottom:0;">
+        <div class="card" style="margin-bottom:0; border:2px solid #64748b;">
             <h3>Tambah Jenis Pelanggaran</h3>
             <form action="{{ route('pelanggaran.jenis.store') }}" method="POST">
                 @csrf
@@ -34,7 +34,7 @@
         </div>
 
         {{-- Batas Surat Peringatan --}}
-        <div class="card" style="margin-bottom:0;">
+        <div class="card" style="margin-bottom:0; border:2px solid #64748b;">
             <h3>Batas Poin Surat Peringatan</h3>
             <p style="font-size:13px; color:#666; margin-top:-4px;">Atur threshold poin untuk penerbitan SP 1, SP 2, dan SP 3.</p>
             <form action="{{ route('pengaturan.batas-sp.update') }}" method="POST">
@@ -65,10 +65,11 @@
     {{-- Tabel Daftar Jenis Pelanggaran --}}
     <div class="flex-1" style="flex:2;">
         <h3>Daftar Jenis Pelanggaran</h3>
-        <form method="GET" action="{{ route('pelanggaran.index') }}" style="margin-bottom:10px;">
+        <form method="GET" action="{{ route('pelanggaran.index') }}" style="margin-bottom:10px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <input type="text" name="search" value="{{ request('search') }}"
                    placeholder="Cari nama pelanggaran..." style="padding:5px;">
-            <button type="submit" class="btn">Filter</button>
+            <button type="submit" class="btn">Cari</button>
+            <a href="{{ route('pelanggaran.index') }}" class="btn">Hapus filter</a>
         </form>
 
         <table class="tbl-center">

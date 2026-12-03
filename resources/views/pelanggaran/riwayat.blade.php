@@ -134,7 +134,7 @@
             </div>
             <div>
                 <button type="submit" class="btn">Cari</button>
-                <a href="{{ route('pelanggaran.riwayat') }}" class="btn">Reset</a>
+                <a href="{{ route('pelanggaran.riwayat') }}" class="btn">Hapus filter</a>
             </div>
         </div>
     </form>
